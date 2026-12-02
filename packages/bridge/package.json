@@ -1,6 +1,6 @@
 {
   "name": "@claymod/bridge",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "claymod-bridge: native messaging host and MCP server for local agents.",
