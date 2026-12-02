@@ -1,0 +1,43 @@
+# Changelog
+
+Every Claymod release and what changed in it, newest first. Versions follow
+[semantic versioning](https://semver.org/) and this file follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Downloads for each version are on the
+[releases page](https://github.com/ramiborni/claymod/releases).
+
+## [Unreleased]
+
+### Added
+
+- Create a mod by describing a change in the side panel, optionally picking an element on the
+  page. Preview it on the current tab, then keep or discard it.
+- Model providers with your own key or local runtime: Ollama, LM Studio, OpenRouter, OpenAI and
+  the Anthropic API. The settings page tests the connection and explains how to fix common
+  setup problems.
+- Kept mods apply on every visit, including single-page apps. Claymod checks that each mod still
+  fits the page, flags mods that need repair (with a badge on the toolbar icon) and repairs them
+  with your model, keeping the previous version so you can undo.
+- Manage mods: enable, disable, rename, delete, view code, pause every mod on a site, and export
+  or import mods. Imported JavaScript stays off until you have read it and enabled it.
+- Local agents through the optional `claymod-bridge` app: create and repair mods with Claude
+  Code, Codex, Gemini CLI or Antigravity CLI, using the CLI's own sign-in or an API key kept in
+  your system keychain.
+- MCP: let the agent you already use read the open page, list your mods, check their health and
+  propose mods. Every preview and save waits for your approval in the side panel.
+- On-device models (WebLLM): create mods with no API key. Claymod suggests the largest model that
+  leaves about half your GPU memory free, downloads it once and checks every file against pinned
+  hashes.
+- Ten starter mods to import: hide cookie banners, comfortable reading width, larger text,
+  underlined links, visible keyboard focus, reduce motion, hide newsletter pop-ups, hide share
+  bars, a simple dark mode and stop autoplaying video.
+- Downloadable releases with checksums and build provenance.
+
+### Changed
+
+- A new side panel: one big field to describe a change, the steps as they run, and the result
+  right under your words with a Before/After switch. Your site's mods sit underneath with on/off
+  switches and their last 10 visits. Fresh look in light and dark, with fonts built in.
+
+### Security
+
+- Provider API keys saved in Claymod are encrypted in the browser.

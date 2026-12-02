@@ -12,13 +12,12 @@
     "e2e": "bun --filter @claymod/extension e2e",
     "build": "bun --filter '*' build",
     "bridge:compile": "bun --filter @claymod/bridge compile",
-    "changeset": "changeset",
     "cypress": "bun --filter @claymod/extension cypress",
+    "release": "bun scripts/release.ts",
     "release:artifacts": "bun scripts/release-artifacts.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
-    "@changesets/cli": "3.0.3",
     "@types/bun": "1.4.4",
     "typescript": "6.0.3"
   },

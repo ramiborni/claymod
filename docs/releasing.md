@@ -1,7 +1,9 @@
 # Releasing
 
-Releases are automated with [Changesets](https://github.com/changesets/changesets) and
-`.github/workflows/release.yml`. Uploading to the Chrome Web Store is a manual step.
+Releases are cut with `bun run release` and published by `.github/workflows/release.yml`.
+Every version, from 0.0.1 on, has a section in [CHANGELOG.md](../CHANGELOG.md) saying what
+changed, and the same text is the GitHub Release's notes. Uploading to the Chrome Web Store is a
+manual step.
 
 ## What a release ships
 
@@ -13,29 +15,54 @@ Releases are automated with [Changesets](https://github.com/changesets/changeset
 | `claymod-bridge-<version>-darwin-arm64` / `-darwin-x64` / `-linux-x64` / `-windows-x64.exe` | claymod-bridge, compiled with `bun build --compile` (about 90–120 MB each: they embed the Bun runtime) |
 | `SHA256SUMS` | Checksums of the files above |
 
-and `dist/release-notes.md`, this version's section of `packages/extension/CHANGELOG.md`.
+and `dist/release-notes.md`, this version's section of `CHANGELOG.md`.
 
-## The flow
+## Writing down changes
 
-1. Every user-visible change comes with a changeset (`bunx changeset`).
-2. On `main`, the **version** job opens or updates a "chore: version packages" PR: it bumps
-   `packages/*/package.json` and writes the changelogs. The release version is the extension's.
-3. Merging that PR runs the **release** job: check and unit tests, `bun run release:artifacts`,
+Every user-visible change adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same PR,
+under one of these headings: **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed**,
+**Security**. Write for users: what they can do now, not how it was built.
+
+```markdown
+## [Unreleased]
+
+### Fixed
+
+- The element picker works inside iframes.
+```
+
+## Cutting a release
+
+1. On an up-to-date, clean `main`, run one of:
+
+   ```bash
+   bun run release patch   # 1.0.4 -> 1.0.5  fixes only
+   bun run release minor   # 1.0.4 -> 1.1.0  new features
+   bun run release major   # 1.0.4 -> 2.0.0  breaking changes (mod format, removed features)
+   bun run release 1.2.0   # an explicit version, greater than the current one
+   ```
+
+   It refuses if nothing is written under `## [Unreleased]`. Otherwise it moves those notes
+   under `## [x.y.z] - <today>`, sets the version in every `packages/*/package.json` (the
+   extension's manifest takes it from there), commits `chore: release vx.y.z` and tags `vx.y.z`.
+2. Publish it: `git push --follow-tags`.
+3. The tag runs the release workflow: check and unit tests, `bun run release:artifacts`,
    [build provenance attestations](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations)
-   for every file, then a GitHub Release `v<version>` with the files attached.
-   A version that already has a tag is skipped.
+   for every file, then a GitHub Release "Claymod x.y.z" with the files attached and that
+   version's changelog section as its notes. It fails if the tag doesn't match the package
+   version or the changelog has no section for it.
 
-Repository settings the workflow needs: **Settings → Actions → General → Workflow permissions**:
-allow GitHub Actions to create and approve pull requests (for the version PR).
+Made a mistake before pushing? `git tag -d vx.y.z && git reset --hard HEAD~1` undoes the release
+commit and tag.
 
 ## Dry run
 
-- **Locally:** `bun run release:artifacts`, then `cd dist/release && sha256sum -c SHA256SUMS`.
-  Cross-compiling downloads the Bun runtime for each target once.
-- **On GitHub (a fork works):** Actions → Release → **Run workflow** with "dry run" ticked. It
-  builds, attests and uploads everything as a workflow artifact named `claymod-<version>`, and
-  creates no tag or release. Untick it to publish a release by hand (only if the version has no
-  tag yet).
+- **Locally:** `RELEASE_DRY_RUN=1 bun run release:artifacts`, then
+  `cd dist/release && sha256sum -c SHA256SUMS`. Without `RELEASE_DRY_RUN=1` it stops if the
+  current version has no changelog section. Cross-compiling downloads the Bun runtime for each
+  target once.
+- **On GitHub (a fork works):** Actions → Release → **Run workflow**. It builds, attests and uploads everything as a workflow artifact named `claymod-<version>`, and
+  creates no tag or release. Releases are only published from a pushed tag.
 
 Check a downloaded file's provenance with `gh attestation verify <file> --repo ramiborni/claymod`.
 

@@ -12,7 +12,7 @@ passing, and a short summary of what changed, how to try it, and what's left.
   build, e2e.
 - README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, LICENSE, architecture, mod format, roadmap,
   ADR 0001.
-- Issue templates (bug, mod request, new provider), PR template, Changesets.
+- Issue templates (bug, mod request, new provider), PR template, CHANGELOG.md.
 
 **Done when:** a fresh clone passes `bun install && bun run check && bun test`, and CI is green.
 
@@ -104,7 +104,7 @@ the manual check in on-device.md; e2e covers the real service worker and setting
 
 - Ten site-independent starter mods in `mods/`, validated in CI and each tested on a synthetic
   fixture page (one test caught a compounding font size, now fixed).
-- `release.yml`: Changesets version PR → merge → check and tests → `release:artifacts`
+- `release.yml`: `bun run release` tags vX.Y.Z → check and tests → `release:artifacts`
   (extension zip, four bridge binaries, `SHA256SUMS`) → build provenance attestations → GitHub
   Release. "Run workflow" is a dry run. Chrome Web Store upload documented in
   [releasing.md](releasing.md). Extension icons.

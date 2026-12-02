@@ -4,7 +4,7 @@
  *   claymod-extension-<version>-chrome.zip     the extension, ready for the Chrome Web Store
  *   claymod-bridge-<version>-<os>-<arch>[.exe]  claymod-bridge for macOS arm64/x64, Linux x64, Windows x64
  *   SHA256SUMS                                  checksums of the files above
- * and dist/release-notes.md from the extension's changelog.
+ * and dist/release-notes.md from this version's section of CHANGELOG.md.
  */
 import { createHash } from "node:crypto";
 import {
@@ -17,12 +17,21 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { releaseNotes } from "./changelog";
 
 const root = path.resolve(import.meta.dir, "..");
 const out = path.join(root, "dist/release");
 const version: string = JSON.parse(
   readFileSync(path.join(root, "packages/extension/package.json"), "utf8"),
 ).version;
+
+// Fail before the slow builds if this version's changes aren't written down. A dry run
+// (RELEASE_DRY_RUN=1) builds anyway, so it works before the first release is cut.
+const notesResult = releaseNotes(readFileSync(path.join(root, "CHANGELOG.md"), "utf8"), version);
+if (!notesResult.ok && process.env.RELEASE_DRY_RUN !== "1") {
+  throw new Error(`${notesResult.error} Run \`bun run release\` to cut a version from main.`);
+}
+const notes = notesResult.ok ? notesResult.value : `Dry run of ${version} (no changelog section).`;
 
 function run(command: string[], cwd = root) {
   console.log(`$ ${command.join(" ")}`);
@@ -60,18 +69,10 @@ const sums = files.map((file) => {
 });
 writeFileSync(path.join(out, "SHA256SUMS"), `${sums.join("\n")}\n`);
 
-// Release notes: this version's section of the extension changelog (Changesets writes it).
-let notes = `Claymod ${version}`;
-try {
-  const changelog = readFileSync(path.join(root, "packages/extension/CHANGELOG.md"), "utf8");
-  const section = changelog.split(/^## /m).find((part) => part.startsWith(`${version}\n`));
-  if (section) notes = section.slice(version.length).trim();
-} catch {
-  // No changelog yet (first release before any version PR).
-}
+// Release notes: this version's section of CHANGELOG.md.
 writeFileSync(
   path.join(root, "dist/release-notes.md"),
-  `${notes}\n\nInstall: see https://github.com/ramiborni/claymod#install. Verify downloads with \`sha256sum -c SHA256SUMS\` and \`gh attestation verify <file> --repo ramiborni/claymod\`.\n`,
+  `${notes}\n\n[All releases](https://github.com/ramiborni/claymod/blob/main/CHANGELOG.md). Install: see https://github.com/ramiborni/claymod#install. Verify downloads with \`sha256sum -c SHA256SUMS\` and \`gh attestation verify <file> --repo ramiborni/claymod\`.\n`,
 );
 
 for (const file of [...files, "SHA256SUMS"]) {

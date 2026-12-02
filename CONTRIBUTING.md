@@ -23,7 +23,7 @@ That installs everything, lints, type-checks and runs the unit tests. Other comm
 | `SCREENSHOTS_DIR=… bun run --cwd packages/extension screenshots` | Captures the UI in light and dark mode |
 | `bun run build` | Builds every package |
 | `bun run bridge:compile` | Compiles the bridge into a single binary |
-| `bunx changeset` | Describes a user-visible change for the changelog |
+| `bun run release <patch\|minor\|major\|x.y.z>` | Cuts a release from main (maintainers, see [docs/releasing.md](docs/releasing.md)) |
 
 The first time you run `bun run e2e` locally, install the browser with
 `cd packages/extension && bunx playwright install chromium`. Cypress downloads its binary on
@@ -42,7 +42,7 @@ Pick one of these. Both are self-contained and reviewed quickly.
    site's HTML.
 3. Add a test to `packages/extension/tests/e2e/starter-mods.e2e.ts` showing the mod makes its
    change on the fixture (`mods/mods.test.ts` fails until you do).
-4. Run `bun run check && bun test`, add a changeset (`bunx changeset`), open a PR.
+4. Run `bun run check && bun test`, describe the change in CHANGELOG.md, open a PR.
 
 ### Option B: add a model provider
 
@@ -56,7 +56,7 @@ Pick one of these. Both are self-contained and reviewed quickly.
    Unit tests can't reach the network: `fetch` is blocked in the test setup.
 3. Only support access the vendor allows: the user's own API key or a local runtime.
    Never a consumer subscription login.
-4. Run `bun run check && bun test`, add a changeset, open a PR.
+4. Run `bun run check && bun test`, describe the change in CHANGELOG.md, open a PR.
 
 ### Option C: add a local agent
 
@@ -68,14 +68,14 @@ Pick one of these. Both are self-contained and reviewed quickly.
    add its id, label and command in `packages/core/src/bridge/protocol.ts`.
 3. Add unit tests next to the other runners, and teach `tests/fixtures/fake-agent.ts` the CLI's
    documented output so the integration test covers it.
-4. Run `bun run check && bun test`, add a changeset, open a PR.
+4. Run `bun run check && bun test`, describe the change in CHANGELOG.md, open a PR.
 
 ## Pull requests
 
 - Keep PRs small and focused. Use [conventional commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `docs:`, `chore:` ...).
 - Every bug fix includes a test that fails without the fix.
-- Every user-visible change includes a changeset.
+- Every user-visible change is described under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 - Update docs in the same PR when behaviour changes.
 - Open an issue first before adding a dependency, changing the mod schema or widening the
   extension's permissions.
