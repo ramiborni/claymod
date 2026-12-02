@@ -7,6 +7,8 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
 ### Added
 
 - claymod-bridge works with Brave, Microsoft Edge, Vivaldi and Opera, and with the Flathub

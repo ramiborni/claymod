@@ -1,6 +1,6 @@
 [package]
 name = "claymod-bridge"
-version = "0.0.2"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Native messaging host and MCP server that lets the Claymod extension use local AI agent CLIs."
