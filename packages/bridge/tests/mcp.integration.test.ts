@@ -10,10 +10,11 @@ import { join } from "node:path";
 import type { AgentCall } from "@claymod/core/bridge-protocol";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { encodeFrame, FrameDecoder } from "../src/host/framing";
+import { bridgeBinary } from "./fixtures/binary";
+import { encodeFrame, FrameDecoder } from "./fixtures/framing";
 
 const ID = "abcdefghijklmnopabcdefghijklmnop";
-const CLI = join(import.meta.dir, "../src/cli.ts");
+const BIN = bridgeBinary();
 let root = "";
 let home = "";
 const env = () => ({
@@ -27,7 +28,7 @@ beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), "claymod-mcp-it-"));
   home = join(root, "home");
   mkdirSync(home);
-  const install = Bun.spawnSync([process.execPath, CLI, "install", "--extension-id", ID], {
+  const install = Bun.spawnSync([BIN, "install", "--extension-id", ID], {
     env: env(),
   });
   expect(install.exitCode).toBe(0);
@@ -49,9 +50,7 @@ function startExtensionSide(answer: (call: AgentCall) => unknown) {
     stderr: "inherit",
   });
   const send = (message: unknown) => {
-    const encoded = encodeFrame(message);
-    if (!encoded.ok) throw new Error("too large");
-    host.stdin.write(encoded.frame);
+    host.stdin.write(encodeFrame(message));
     host.stdin.flush();
   };
   const responses: { id: string; ok: boolean; value?: unknown }[] = [];
@@ -59,8 +58,7 @@ function startExtensionSide(answer: (call: AgentCall) => unknown) {
   void (async () => {
     for await (const chunk of host.stdout) {
       for (const frame of decoder.push(chunk)) {
-        if (!frame.ok) continue;
-        const message = frame.message as AgentCall & { id: string; ok: boolean };
+        const message = frame as AgentCall & { id: string; ok: boolean };
         if (message.type === "agentCall") {
           send({
             type: "agentResult",
@@ -91,8 +89,8 @@ async function agent() {
   const client = new Client({ name: "integration-agent", version: "1.0.0" });
   await client.connect(
     new StdioClientTransport({
-      command: process.execPath,
-      args: [CLI, "mcp"],
+      command: BIN,
+      args: ["mcp"],
       env: env(),
       stderr: "ignore",
     }),

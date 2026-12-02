@@ -19,3 +19,6 @@ packages/extension/public/webllm/
 
 # Design tooling working files
 .taste-skill/
+
+# Rust build output (packages/bridge)
+target/

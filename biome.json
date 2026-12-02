@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.md", "!**/*.yml", "!**/*.yaml"]
+    "includes": ["**", "!**/*.md", "!**/*.yml", "!**/*.yaml", "!packages/bridge/shared"]
   },
   "formatter": {
     "enabled": true,

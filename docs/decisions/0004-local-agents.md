@@ -1,6 +1,7 @@
 # 0004. Local agents through claymod-bridge, and how they sign in
 
-- Status: accepted
+- Status: accepted; the bridge is now written in Rust and stores keys with the `keyring` crate
+  ([ADR 0006](0006-rust-bridge.md))
 - Date: 2026-11-17
 
 ## Context

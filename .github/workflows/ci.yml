@@ -23,13 +23,24 @@ jobs:
         with:
           bun-version-file: package.json
 
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/bridge
+
       - name: Install
         run: bun install --frozen-lockfile
 
-      - name: Check (Biome + TypeScript)
+      - name: Check (Biome + TypeScript + rustfmt + Clippy)
         run: bun run check
 
-      - name: Unit tests
+      - name: Unit tests (Rust)
+        run: bun run test:rust
+
+      - name: Unit and bridge end-to-end tests
         run: bun test
 
       - name: Build

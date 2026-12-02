@@ -12,19 +12,18 @@
     },
     "packages/bridge": {
       "name": "@claymod/bridge",
-      "version": "0.0.0",
-      "bin": {
-        "claymod-bridge": "./src/cli.ts",
-      },
+      "version": "0.0.2",
       "dependencies": {
         "@claymod/core": "workspace:*",
-        "@modelcontextprotocol/sdk": "1.32.2",
         "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@modelcontextprotocol/sdk": "1.32.2",
       },
     },
     "packages/core": {
       "name": "@claymod/core",
-      "version": "0.0.0",
+      "version": "0.0.2",
       "dependencies": {
         "@langchain/anthropic": "1.6.5",
         "@langchain/core": "1.4.1",
@@ -35,7 +34,7 @@
     },
     "packages/extension": {
       "name": "@claymod/extension",
-      "version": "0.0.0",
+      "version": "0.0.2",
       "dependencies": {
         "@claymod/core": "workspace:*",
         "@mlc-ai/web-llm": "0.2.89",

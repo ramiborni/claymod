@@ -1,0 +1,36 @@
+[package]
+name = "claymod-bridge"
+version = "0.0.2"
+edition = "2024"
+rust-version = "1.88"
+description = "Native messaging host and MCP server that lets the Claymod extension use local AI agent CLIs."
+license = "MIT"
+repository = "https://github.com/ramiborni/claymod"
+publish = false
+
+[[bin]]
+name = "claymod-bridge"
+path = "src/main.rs"
+
+[dependencies]
+# Async processes, stdio and the local socket the MCP command talks to.
+tokio = { version = "1.54", features = ["rt", "macros", "process", "io-util", "io-std", "net", "time", "sync", "fs"] }
+# Cancelling running agents when Chrome closes the port or the extension cancels.
+tokio-util = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+# The official MCP SDK, server side over stdio only.
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-io"] }
+# OS credential stores: Keychain, Windows Credential Manager, Secret Service (pure Rust zbus).
+keyring = "4.2"
+# Random tokens, ids and temporary folder names from the OS.
+getrandom = "0.4"
+# Reads an API key from the terminal without echoing it.
+rpassword = "7.5"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

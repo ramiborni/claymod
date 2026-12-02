@@ -3,7 +3,9 @@
  * is a real dry run):
  *   claymod-extension-<version>-chrome.zip     the extension, ready for the Chrome Web Store
  *   claymod-bridge-<version>-<os>-<arch>[.exe]  claymod-bridge for macOS, Linux and Windows,
- *                                               arm64 and x64 (packages/bridge/scripts/targets.ts)
+ *                                               arm64 and x64 (packages/bridge/scripts/targets.ts),
+ *                                               built natively per target by the release workflow
+ *                                               into packages/bridge/dist
  *   claymod-bridge .deb / .rpm / .pkg.tar.zst   Linux packages, amd64 and arm64 (needs nfpm)
  *   SHA256SUMS                                  checksums of the files above
  * and dist/release-notes.md from this version's section of CHANGELOG.md.
@@ -11,6 +13,7 @@
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -54,14 +57,24 @@ const zip = readdirSync(outputDir).find((file) => file.endsWith("-chrome.zip"));
 if (!zip) throw new Error("wxt zip produced no *-chrome.zip");
 copyFileSync(path.join(outputDir, zip), path.join(out, `claymod-extension-${version}-chrome.zip`));
 
-// claymod-bridge for every target.
-run(["bun", "run", "compile:all"], path.join(root, "packages/bridge"));
-for (const target of TARGET_NAMES) {
+// claymod-bridge for every target, built by the workflow's bridge jobs. Locally only the ones
+// present are packaged (`bun run --cwd packages/bridge compile --target <name>` builds one).
+const bridgeDist = path.join(root, "packages/bridge/dist");
+const missing = TARGET_NAMES.filter(
+  (target) => !existsSync(path.join(bridgeDist, binaryName(target))),
+);
+if (missing.length > 0 && process.env.CI) {
+  throw new Error(
+    `Missing claymod-bridge binaries: ${missing.join(", ")}. The bridge jobs build them.`,
+  );
+}
+for (const target of TARGET_NAMES.filter((name) => !missing.includes(name))) {
   copyFileSync(
-    path.join(root, "packages/bridge/dist", binaryName(target)),
+    path.join(bridgeDist, binaryName(target)),
     path.join(out, binaryName(target).replace("claymod-bridge-", `claymod-bridge-${version}-`)),
   );
 }
+if (missing.length > 0) console.warn(`! Skipped claymod-bridge for ${missing.join(", ")}.`);
 
 // Linux packages. CI installs nfpm; locally they're skipped with a note if it's missing.
 if (!buildLinuxPackages({ root, out, version })) {

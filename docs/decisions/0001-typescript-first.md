@@ -1,6 +1,6 @@
 # 0001. TypeScript first, on Bun
 
-- Status: accepted
+- Status: accepted; the bridge part is superseded by [ADR 0006](0006-rust-bridge.md)
 - Date: 2026-11-17
 
 ## Context

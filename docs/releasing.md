@@ -12,7 +12,7 @@ manual step.
 | File | What it is |
 | --- | --- |
 | `claymod-extension-<version>-chrome.zip` | The extension (`wxt zip`), including the IBM Plex fonts and the on-device model libraries, verified against their pinned hashes |
-| `claymod-bridge-<version>-darwin-arm64` / `-darwin-x64` / `-linux-arm64` / `-linux-x64` / `-windows-arm64.exe` / `-windows-x64.exe` | claymod-bridge, compiled with `bun build --compile` (about 100–120 MB each: they embed the Bun runtime). Targets are in `packages/bridge/scripts/targets.ts`; x64 uses Bun's baseline build so older CPUs work |
+| `claymod-bridge-<version>-darwin-arm64` / `-darwin-x64` / `-linux-arm64` / `-linux-x64` / `-windows-arm64.exe` / `-windows-x64.exe` | claymod-bridge, built with cargo on one native runner per target (about 3 MB each; Linux binaries link musl statically). Targets and runners are in `packages/bridge/scripts/targets.ts` |
 | `claymod-bridge_<version>-1_amd64.deb` / `-1_arm64.deb`, `claymod-bridge-<version>-1.x86_64.rpm` / `.aarch64.rpm`, `claymod-bridge-<version>-1-x86_64.pkg.tar.zst` / `-aarch64.pkg.tar.zst` | Linux packages built with [nFPM](https://nfpm.goreleaser.com) (`scripts/linux-packages.ts`): `/usr/bin/claymod-bridge` plus a message on what to run next. The workflow installs a pinned, checksum-verified nFPM; locally they're skipped if `nfpm` isn't installed |
 | `SHA256SUMS` | Checksums of the files above |
 
@@ -60,8 +60,9 @@ commit and tag.
 
 - **Locally:** `RELEASE_DRY_RUN=1 bun run release:artifacts`, then
   `cd dist/release && sha256sum -c SHA256SUMS`. Without `RELEASE_DRY_RUN=1` it stops if the
-  current version has no changelog section. Cross-compiling downloads the Bun runtime for each
-  target once.
+  current version has no changelog section. It packages the claymod-bridge binaries found in
+  `packages/bridge/dist/` (`bun run --cwd packages/bridge compile --target <name>` builds one)
+  and skips the others; on GitHub every target is built on its own runner first.
 - **On GitHub (a fork works):** Actions → Release → **Run workflow**. It builds, attests and uploads everything as a workflow artifact named `claymod-<version>`, and
   creates no tag or release. Releases are only published from a pushed tag.
 

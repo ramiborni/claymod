@@ -4,7 +4,7 @@
  * They install /usr/bin/claymod-bridge; users still run `claymod-bridge install` once, because
  * the extension ID and the agents' PATH are per user.
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 export const PACKAGERS = ["deb", "rpm", "archlinux"] as const;
@@ -61,13 +61,18 @@ export function buildLinuxPackages(options: { root: string; out: string; version
   rmSync(work, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
   for (const [arch, target] of Object.entries(PACKAGE_ARCHES)) {
+    const binary = path.join(options.out, `claymod-bridge-${options.version}-${target}`);
+    if (!existsSync(binary)) {
+      console.warn(`! No ${target} binary: skipping the ${arch} packages.`);
+      continue;
+    }
     const configPath = path.join(work, `nfpm-${arch}.yaml`);
     writeFileSync(
       configPath,
       nfpmConfig({
         version: options.version,
         arch: arch as PackageArch,
-        binary: path.join(options.out, `claymod-bridge-${options.version}-${target}`),
+        binary,
         license: path.join(options.root, "LICENSE"),
         postinstall: path.join(options.root, "packages/bridge/packaging/postinstall.sh"),
       }),

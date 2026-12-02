@@ -1,17 +1,26 @@
 /**
- * End to end on the bridge side: `install` from source, then start the registered launcher the
- * way Chrome does (origin argument, a short PATH, framed JSON on stdin/stdout) against fake agent
+ * End to end on the bridge side: `install` with the built binary, then start it the way Chrome
+ * does (origin argument, a short PATH, framed JSON on stdin/stdout) against fake agent
  * CLIs. Nothing touches the real home folder, keychain or network.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { encodeFrame, FrameDecoder } from "../src/host/framing";
+import { bridgeBinary } from "./fixtures/binary";
+import { encodeFrame, FrameDecoder } from "./fixtures/framing";
 
 const ID = "abcdefghijklmnopabcdefghijklmnop";
 const ORIGIN = `chrome-extension://${ID}/`;
-const CLI = join(import.meta.dir, "../src/cli.ts");
+const BIN = bridgeBinary();
 const FAKE = join(import.meta.dir, "fixtures/fake-agent.ts");
 const prompt = { system: "SYSTEM RULES", messages: [{ role: "user", content: "make it blue" }] };
 
@@ -70,12 +79,9 @@ beforeAll(async () => {
     chmodSync(path, 0o755);
   }
   // `install` runs in the user's terminal, where the agents are on PATH; it remembers that PATH.
-  const install = Bun.spawnSync(
-    [process.execPath, CLI, "install", "--extension-id", ID, "--browser", "chrome"],
-    {
-      env: { ...chromeEnv(), PATH: `${bin}:/usr/bin:/bin` },
-    },
-  );
+  const install = Bun.spawnSync([BIN, "install", "--extension-id", ID, "--browser", "chrome"], {
+    env: { ...chromeEnv(), PATH: `${bin}:/usr/bin:/bin` },
+  });
   expect(install.exitCode).toBe(0);
 });
 
@@ -107,16 +113,14 @@ function startHost(origin = ORIGIN) {
   }[] = [];
   const reading = (async () => {
     for await (const chunk of child.stdout) {
-      for (const frame of decoder.push(chunk))
-        if (frame.ok) responses.push(frame.message as (typeof responses)[number]);
+      for (const message of decoder.push(chunk))
+        responses.push(message as (typeof responses)[number]);
     }
   })();
   return {
     child,
     send(message: unknown) {
-      const encoded = encodeFrame(message);
-      if (!encoded.ok) throw new Error("too large");
-      child.stdin.write(encoded.frame);
+      child.stdin.write(encodeFrame(message));
       child.stdin.flush();
     },
     async response(id: string, timeoutMs = 15_000) {
@@ -139,10 +143,10 @@ function startHost(origin = ORIGIN) {
 
 // The fake agents are shell scripts; Windows runs the same logic through the unit tests.
 describe.skipIf(process.platform === "win32")("claymod-bridge with fake agents", () => {
-  test("install registers a launcher limited to the extension", () => {
+  test("install registers the binary itself, limited to the extension", () => {
     const registered = manifest();
     expect(registered.allowed_origins).toEqual([ORIGIN]);
-    expect(registered.path).toBe(join(home, ".config/claymod/claymod-bridge-host"));
+    expect(registered.path).toBe(realpathSync(BIN));
   });
 
   test("hello finds every agent through the PATH saved at install", async () => {
@@ -258,12 +262,12 @@ describe.skipIf(process.platform === "win32")("claymod-bridge with fake agents",
 
   test("doctor reports the setup", () => {
     setMode("ok");
-    const doctor = Bun.spawnSync([process.execPath, CLI, "doctor"], { env: chromeEnv() });
+    const doctor = Bun.spawnSync([BIN, "doctor"], { env: chromeEnv() });
     const report = doctor.stdout.toString();
     expect(report).toContain("✓ Chrome: registered");
     expect(report).toContain("Claude Code:");
     expect(report).toContain("signed in");
-    expect(report).toContain("Cleared LANGSMITH_TRACING, LANGCHAIN_TRACING_V2");
+    expect(report).toContain("Cleared LANGCHAIN_TRACING_V2, LANGSMITH_TRACING");
     expect(doctor.exitCode).toBe(0);
   });
 });

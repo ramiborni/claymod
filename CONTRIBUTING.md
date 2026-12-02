@@ -4,7 +4,8 @@ Thanks for helping. Read [docs/architecture.md](docs/architecture.md) first to s
 
 ## Setup (one command)
 
-You need [Bun](https://bun.sh) 1.2 or newer and Git.
+You need [Bun](https://bun.sh) 1.2 or newer, [Rust](https://rustup.rs) 1.88 or newer (for
+claymod-bridge) and Git.
 
 ```bash
 bun install && bun run check && bun test
@@ -15,14 +16,15 @@ That installs everything, lints, type-checks and runs the unit tests. Other comm
 | Command | What it does |
 | --- | --- |
 | `bun dev` | Runs the extension in Chrome with live reload |
-| `bun run check` | Biome lint/format check and TypeScript across all packages |
+| `bun run check` | Biome lint/format check and TypeScript across all packages, `cargo fmt --check` and Clippy for the bridge |
 | `bun run check:fix` | Applies Biome's safe fixes and formatting |
-| `bun test` | Unit tests (no network) |
+| `bun test` | Unit tests (no network) and the bridge's end-to-end tests |
+| `bun run test:rust` | The bridge's Rust unit tests (`cargo test`) |
 | `bun run e2e` | Builds the extension and runs Playwright tests against synthetic fixture pages |
 | `bun run cypress` | Builds the extension and runs Cypress UI tests for the side panel and options page (`bun run --cwd packages/extension cypress:open` for the interactive runner) |
 | `SCREENSHOTS_DIR=… bun run --cwd packages/extension screenshots` | Captures the UI in light and dark mode |
 | `bun run build` | Builds every package |
-| `bun run bridge:compile` | Compiles the bridge into a single binary |
+| `bun run bridge:compile` | Builds an optimised claymod-bridge for this machine into `packages/bridge/dist/` |
 | `bun run release <patch\|minor\|major\|x.y.z>` | Cuts a release from main (maintainers, see [docs/releasing.md](docs/releasing.md)) |
 
 The first time you run `bun run e2e` locally, install the browser with
@@ -62,13 +64,16 @@ Pick one of these. Both are self-contained and reviewed quickly.
 
 1. Check the vendor's current terms for third-party use of its CLI and sign-in, and note them in
    your PR (see [ADR 0004](docs/decisions/0004-local-agents.md)).
-2. Add one file in `packages/bridge/src/runners/` implementing `AgentRunner`: the headless
-   arguments, environment, files and output parsing, all pure. Prefer no tools or a read-only
-   sandbox, and isolate the home folder in API-key mode. Register it in `runners/index.ts` and
-   add its id, label and command in `packages/core/src/bridge/protocol.ts`.
-3. Add unit tests next to the other runners, and teach `tests/fixtures/fake-agent.ts` the CLI's
+2. Add its id, label and command in `packages/core/src/bridge/protocol.ts`, then run
+   `bun run --cwd packages/bridge shared` to update `shared/protocol.json`.
+3. Add one Rust file in `packages/bridge/src/runners/` with the headless invocation (arguments,
+   environment, files) and output parsing, all pure. Prefer no tools or a read-only sandbox,
+   and isolate the home folder in API-key mode. Register it in `runners/mod.rs` and add it to
+   `AgentId` in `src/protocol.rs`.
+4. Add unit tests in the runner's file, and teach `tests/fixtures/fake-agent.ts` the CLI's
    documented output so the integration test covers it.
-4. Run `bun run check && bun test`, describe the change in CHANGELOG.md, open a PR.
+5. Run `bun run check && bun run test:rust && bun test`, describe the change in CHANGELOG.md,
+   open a PR.
 
 ## Pull requests
 

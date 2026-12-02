@@ -3,19 +3,20 @@
   "version": "0.0.2",
   "private": true,
   "type": "module",
-  "description": "claymod-bridge: native messaging host and MCP server for local agents.",
-  "bin": {
-    "claymod-bridge": "./src/cli.ts"
-  },
+  "description": "claymod-bridge: native messaging host and MCP server for local agents (Rust). This package holds its build scripts and end-to-end tests.",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "bun build ./src/cli.ts --target=bun --outdir=dist",
-    "compile": "bun scripts/compile.ts",
-    "compile:all": "bun scripts/compile.ts --all"
+    "check:rust": "cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings",
+    "test:rust": "cargo test --locked",
+    "shared": "bun scripts/shared.ts",
+    "build": "cargo build --locked",
+    "compile": "bun scripts/compile.ts"
   },
   "dependencies": {
     "@claymod/core": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
   }
 }

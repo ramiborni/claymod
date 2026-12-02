@@ -19,15 +19,17 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { type BrowserContext, test as base, chromium, type Worker } from "@playwright/test";
+import { bridgeBinary } from "../../../bridge/tests/fixtures/binary";
 import { extensionPath } from "./fixtures";
 import { type MockServer, startMockServer } from "./mock-server";
 
 export { extensionPath };
 
 export const bridgeRoot = path.resolve(import.meta.dirname, "../../../bridge");
-const CLI = path.join(bridgeRoot, "src/cli.ts");
+// Built once per run (or CLAYMOD_BRIDGE_BIN in CI); Chrome starts this binary as the host.
+const BRIDGE = bridgeBinary();
 const FAKE_AGENT = path.join(bridgeRoot, "tests/fixtures/fake-agent.ts");
-// Playwright runs on Node; the bridge and the fake agent run on Bun. Its "chromium" is Chrome for
+// Playwright runs on Node; the fake agent and the MCP test client run on Bun. Its "chromium" is Chrome for
 // Testing, which reads native messaging hosts from its own folder since Chrome 146.
 export const BUN = spawnSync("bun", [
   "-e",
@@ -64,8 +66,8 @@ export const test = base.extend<Fixtures>({
     chmodSync(claude, 0o755);
     const id = unpackedExtensionId(extensionPath);
     const install = spawnSync(
-      BUN,
-      [CLI, "install", "--browser", "chrome-for-testing", "--extension-id", id],
+      BRIDGE,
+      ["install", "--browser", "chrome-for-testing", "--extension-id", id],
       {
         env: { HOME: home, PATH: `${bin}:/usr/bin:/bin`, CLAYMOD_BRIDGE_NO_KEYCHAIN: "1" },
       },
@@ -133,7 +135,12 @@ export function agentCall(
       BUN,
       [path.join(bridgeRoot, "tests/fixtures/mcp-call.ts"), tool, JSON.stringify(args)],
       {
-        env: { HOME: home, PATH: "/usr/bin:/bin", CLAYMOD_BRIDGE_NO_KEYCHAIN: "1" },
+        env: {
+          HOME: home,
+          PATH: "/usr/bin:/bin",
+          CLAYMOD_BRIDGE_NO_KEYCHAIN: "1",
+          CLAYMOD_BRIDGE_BIN: BRIDGE,
+        },
       },
     );
     let out = "";

@@ -1,8 +1,9 @@
 name: Release
 
-# Pushing a tag vX.Y.Z (made by `bun run release`, see docs/releasing.md) builds every artifact
-# (scripts/release-artifacts.ts), attests their provenance and publishes a GitHub Release
-# "Claymod X.Y.Z" whose notes are that version's section of CHANGELOG.md.
+# Pushing a tag vX.Y.Z (made by `bun run release`, see docs/releasing.md) builds every artifact,
+# attests their provenance and publishes a GitHub Release "Claymod X.Y.Z" whose notes are that
+# version's section of CHANGELOG.md. claymod-bridge is built natively on one runner per target
+# (packages/bridge/scripts/targets.ts); scripts/release-artifacts.ts packages everything else.
 # Run it by hand ("Run workflow") for a dry run: same build and attestations, uploaded as a
 # workflow artifact, no release.
 
@@ -19,13 +20,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
 
@@ -46,6 +46,75 @@ jobs:
             exit 1
           fi
 
+      - name: Build matrix
+        id: matrix
+        run: echo "matrix=$(bun packages/bridge/scripts/targets.ts)" >> "$GITHUB_OUTPUT"
+
+  bridge:
+    needs: plan
+    name: bridge (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust }}
+
+      - name: musl linker
+        if: contains(matrix.rust, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Unit tests
+        # Every runner but darwin-x64 (built on Apple silicon) runs its own binaries natively.
+        if: matrix.name != 'darwin-x64'
+        working-directory: packages/bridge
+        run: cargo test --locked --target ${{ matrix.rust }}
+
+      - name: Build
+        working-directory: packages/bridge
+        run: cargo build --release --locked --target ${{ matrix.rust }}
+
+      - name: Name the binary
+        shell: bash
+        env:
+          RUST_TARGET: ${{ matrix.rust }}
+          BINARY: ${{ matrix.binary }}
+        run: |
+          mkdir -p out
+          suffix=""
+          case "$BINARY" in *.exe) suffix=".exe" ;; esac
+          cp "packages/bridge/target/$RUST_TARGET/release/claymod-bridge$suffix" "out/$BINARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bridge-${{ matrix.name }}
+          path: out/${{ matrix.binary }}
+          if-no-files-found: error
+
+  release:
+    needs: [plan, bridge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
       - run: bun install --frozen-lockfile
 
       # nFPM builds the .deb, .rpm and Arch packages of claymod-bridge. Pinned and checked
@@ -63,8 +132,18 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/nfpm" nfpm
           echo "$RUNNER_TEMP/nfpm" >> "$GITHUB_PATH"
 
+      - name: The bridge binaries
+        uses: actions/download-artifact@v7
+        with:
+          pattern: bridge-*
+          merge-multiple: true
+          path: packages/bridge/dist
+
       - name: Check and unit tests
-        run: bun run check && bun test
+        env:
+          # The end-to-end tests run the static Linux release binary itself.
+          CLAYMOD_BRIDGE_BIN: packages/bridge/dist/claymod-bridge-linux-x64
+        run: chmod +x packages/bridge/dist/claymod-bridge-linux-* && bun run check && bun test
 
       - name: Build the artifacts
         env:
@@ -79,7 +158,7 @@ jobs:
       - name: Upload the artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: claymod-${{ steps.version.outputs.version }}
+          name: claymod-${{ needs.plan.outputs.version }}
           path: |
             dist/release
             dist/release-notes.md
@@ -89,7 +168,7 @@ jobs:
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           gh release create "v$VERSION" dist/release/* \
             --verify-tag \

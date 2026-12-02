@@ -7,6 +7,25 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- claymod-bridge works with Brave, Microsoft Edge, Vivaldi and Opera, and with the Flathub
+  builds of Brave, Edge and Vivaldi. `install` registers every supported browser it finds and
+  lists each one; `--browser brave` (repeatable) picks one.
+
+### Changed
+
+- claymod-bridge is now a native program of about 3 MB instead of over 100 MB, and the Linux
+  build runs on every distribution, Alpine included. Commands, settings and the extension's
+  setup stay the same; run `claymod-bridge install` once after updating.
+- `install` no longer registers with Chrome for Testing unless you ask for it with
+  `--browser chrome-for-testing`.
+- `install` and `doctor` explain that Brave, Opera, Vivaldi and Chromium from Snap can't run
+  claymod-bridge, and what to install instead. `doctor` lists every supported browser, so it's
+  clear which ones are registered.
+- An API key saved with claymod-bridge 0.0.2 or earlier may need saving again (Claymod settings >
+  Local agent > Store in keychain, or `claymod-bridge keys set <agent>`).
+
 ## [0.0.2] - 2026-12-02
 
 ### Added

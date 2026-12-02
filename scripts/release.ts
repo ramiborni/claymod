@@ -2,7 +2,7 @@
  * bun run release <patch|minor|major|x.y.z>
  *
  * Cuts a release from main: moves the Unreleased notes in CHANGELOG.md under the new version,
- * sets that version in every package, commits "chore: release vX.Y.Z" and tags vX.Y.Z.
+ * sets that version in every package (and the bridge's Cargo.toml), commits "chore: release vX.Y.Z" and tags vX.Y.Z.
  * Pushing the tag (`git push --follow-tags`) runs .github/workflows/release.yml.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,8 @@ const packages = ["core", "bridge", "extension"].map((name) =>
   path.join(root, "packages", name, "package.json"),
 );
 const changelogPath = path.join(root, "CHANGELOG.md");
+const cargoToml = path.join(root, "packages/bridge/Cargo.toml");
+const cargoLock = path.join(root, "packages/bridge/Cargo.lock");
 
 function git(...args: string[]): string {
   const result = Bun.spawnSync(["git", ...args], { cwd: root, stderr: "pipe" });
@@ -31,6 +33,17 @@ function fail(message: string): never {
 function setVersion(file: string, version: string) {
   const text = readFileSync(file, "utf8");
   writeFileSync(file, text.replace(/("version":\s*)"[^"]*"/, `$1"${version}"`));
+}
+
+/** The bridge crate's version, in Cargo.toml and its entry in Cargo.lock. */
+function setCargoVersion(version: string) {
+  const toml = readFileSync(cargoToml, "utf8");
+  writeFileSync(cargoToml, toml.replace(/^version = "[^"]*"/m, `version = "${version}"`));
+  const lock = readFileSync(cargoLock, "utf8");
+  writeFileSync(
+    cargoLock,
+    lock.replace(/(name = "claymod-bridge"\nversion = )"[^"]*"/, `$1"${version}"`),
+  );
 }
 
 const request = process.argv[2];
@@ -51,8 +64,9 @@ if (!changelog.ok) fail(changelog.error);
 
 writeFileSync(changelogPath, changelog.value);
 for (const file of packages) setVersion(file, version.value);
+setCargoVersion(version.value);
 
-git("add", "CHANGELOG.md", ...packages);
+git("add", "CHANGELOG.md", ...packages, cargoToml, cargoLock);
 git("commit", "-m", `chore: release ${tag}`);
 git("tag", "-a", tag, "-m", `Claymod ${version.value}`);
 
