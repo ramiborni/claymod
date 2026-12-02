@@ -93,7 +93,8 @@ mod tests {
         let invocation = invocation(&input(), &context());
         assert_eq!(invocation.args[0], "-p");
         assert!(invocation.args[1].contains("SYSTEM"));
-        for expected in ["--sandbox", "55s", "/tmp/w/schema.json"] {
+        let schema = crate::runners::path_string(&context().work_dir.join("schema.json"));
+        for expected in ["--sandbox", "55s", schema.as_str()] {
             assert!(invocation.args.contains(&expected.to_string()), "{expected}");
         }
     }

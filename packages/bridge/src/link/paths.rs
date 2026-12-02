@@ -41,8 +41,9 @@ mod tests {
     #[test]
     fn uses_a_socket_in_the_settings_folder_on_linux() {
         let paths = link_paths(&machine(Platform::Linux, &[]));
-        assert_eq!(paths.socket, "/home/ada/.config/claymod/mcp.sock");
-        assert_eq!(paths.token, PathBuf::from("/home/ada/.config/claymod/mcp-token"));
+        let dir = PathBuf::from("/home/ada").join(".config").join("claymod");
+        assert_eq!(paths.socket, crate::runners::path_string(&dir.join("mcp.sock")));
+        assert_eq!(paths.token, dir.join("mcp-token"));
     }
 
     #[test]

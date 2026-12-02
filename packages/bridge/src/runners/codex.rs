@@ -79,6 +79,10 @@ mod tests {
     use super::*;
     use crate::runners::test_support::{context, input};
 
+    fn work(file: &str) -> String {
+        path_string(&context().work_dir.join(file))
+    }
+
     #[test]
     fn runs_exec_read_only_and_ephemeral_in_the_work_dir_prompt_on_stdin() {
         let mut run = input();
@@ -95,9 +99,9 @@ mod tests {
             "-C",
             "/tmp/w",
             "--output-last-message",
-            "/tmp/w/answer.txt",
+            &work("answer.txt"),
             "--output-schema",
-            "/tmp/w/schema.json",
+            &work("schema.json"),
             "--model",
             "gpt-6",
             "-",
@@ -116,7 +120,8 @@ mod tests {
         let mut run = input();
         run.auth = Auth::ApiKey;
         let invocation = invocation(&run, &context());
-        assert_eq!(invocation.env, [("CODEX_HOME".to_string(), "/tmp/w/home/.codex".to_string())].into());
+        let codex_home = path_string(&context().home_dir.join(".codex"));
+        assert_eq!(invocation.env, [("CODEX_HOME".to_string(), codex_home)].into());
         assert_eq!(invocation.files["home/.codex/config.toml"], "");
         assert!(super::invocation(&input(), &context()).env.is_empty());
     }
