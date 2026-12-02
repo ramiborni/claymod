@@ -2,7 +2,8 @@
 
 Every Claymod release and what changed in it, newest first. Versions follow
 [semantic versioning](https://semver.org/) and this file follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Downloads for each version are on the
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions marked [YANKED] were
+withdrawn and can no longer be downloaded. Downloads for each version are on the
 [releases page](https://github.com/ramiborni/claymod/releases).
 
 ## [Unreleased]
@@ -11,8 +12,10 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 - Creating a mod with Claude Code as the local agent failed with "--json-schema is not a valid
   JSON Schema" on current Claude Code versions.
+- Versions 0.0.1, 0.0.2 and 0.1.0 are withdrawn because creating mods with Claude Code as the
+  local agent fails in all of them. Their downloads are removed; use this version or newer.
 
-## [0.1.0] - 2026-12-02
+## [0.1.0] - 2026-12-02 [YANKED]
 
 ### Added
 
@@ -33,7 +36,7 @@ Every Claymod release and what changed in it, newest first. Versions follow
 - An API key saved with claymod-bridge 0.0.2 or earlier may need saving again (Claymod settings >
   Local agent > Store in keychain, or `claymod-bridge keys set <agent>`).
 
-## [0.0.2] - 2026-12-02
+## [0.0.2] - 2026-12-02 [YANKED]
 
 ### Added
 
@@ -50,7 +53,7 @@ Every Claymod release and what changed in it, newest first. Versions follow
 - `install` and `doctor` explain that Chromium from Snap can't run claymod-bridge, and what to
   use instead.
 
-## [0.0.1] - 2026-12-02
+## [0.0.1] - 2026-12-02 [YANKED]
 
 ### Added
 
