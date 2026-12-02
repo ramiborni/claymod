@@ -1,6 +1,6 @@
 {
   "name": "@claymod/extension",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "description": "Claymod browser extension: describe a change, keep it as a mod.",

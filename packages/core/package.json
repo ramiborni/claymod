@@ -1,6 +1,6 @@
 {
   "name": "@claymod/core",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "description": "Pure TypeScript core for Claymod: mod schema, prompts, providers, validation, health.",

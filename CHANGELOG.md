@@ -7,6 +7,8 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-02
+
 ### Added
 
 - claymod-bridge packages for Linux: `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE,
