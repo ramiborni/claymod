@@ -8,6 +8,8 @@ withdrawn and can no longer be downloaded. Downloads for each version are on the
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Fixed
 
 - Creating a mod with Claude Code as the local agent failed with "--json-schema is not a valid

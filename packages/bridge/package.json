@@ -1,6 +1,6 @@
 {
   "name": "@claymod/bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "claymod-bridge: native messaging host and MCP server for local agents (Rust). This package holds its build scripts and end-to-end tests.",
