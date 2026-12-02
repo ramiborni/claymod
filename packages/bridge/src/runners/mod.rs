@@ -89,6 +89,14 @@ pub fn runner(id: AgentId) -> &'static Runner {
     }
 }
 
+/// The response schema as JSON for a CLI flag or file, without the `$schema` meta-schema URL:
+/// it changes nothing about validation, and Claude Code rejects the draft 2020-12 one.
+pub fn cli_schema(schema: &Map<String, Value>) -> String {
+    let mut schema = schema.clone();
+    schema.remove("$schema");
+    Value::Object(schema).to_string()
+}
+
 pub fn path_string(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }

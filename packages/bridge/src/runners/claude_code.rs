@@ -6,7 +6,7 @@
 
 use super::errors::{failure, first_key, parse_json_object, run_failure};
 use super::prompt::conversation_text;
-use super::{AgentOutput, GenerateResult, Invocation, Parsed, RunContext, RunInput, Runner, model_args};
+use super::{AgentOutput, GenerateResult, Invocation, Parsed, RunContext, RunInput, Runner, cli_schema, model_args};
 use crate::protocol::{AgentId, Auth};
 use serde_json::Value;
 
@@ -42,7 +42,7 @@ fn invocation(input: &RunInput, _context: &RunContext) -> Invocation {
         Auth::Cli => args.extend(["--setting-sources".into(), "user".into()]),
     }
     if let Some(schema) = &input.response_schema {
-        args.extend(["--json-schema".into(), Value::Object(schema.clone()).to_string()]);
+        args.extend(["--json-schema".into(), cli_schema(schema)]);
     }
     args.extend(model_args(input));
     Invocation {
@@ -111,6 +111,20 @@ mod tests {
         assert_eq!(invocation.args, expected);
         assert_eq!(invocation.files, [("system-prompt.md".to_string(), "SYSTEM".to_string())].into());
         assert_eq!(invocation.stdin, "USER");
+    }
+
+    #[test]
+    fn leaves_out_the_meta_schema_url_that_claude_code_rejects() {
+        // Claude Code 2.1.327 fails with "no schema with key or ref" on a draft 2020-12 $schema.
+        let mut run = input();
+        let mut schema = schema();
+        schema.insert("$schema".into(), json!("https://json-schema.org/draft/2020-12/schema"));
+        run.response_schema = Some(schema);
+        let invocation = invocation(&run, &context());
+        let at = invocation.args.iter().position(|a| a == "--json-schema").unwrap();
+        let passed: Value = serde_json::from_str(&invocation.args[at + 1]).unwrap();
+        assert!(passed.get("$schema").is_none());
+        assert_eq!(passed["type"], "object");
     }
 
     #[test]

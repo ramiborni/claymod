@@ -7,6 +7,11 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+
+- Creating a mod with Claude Code as the local agent failed with "--json-schema is not a valid
+  JSON Schema" on current Claude Code versions.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

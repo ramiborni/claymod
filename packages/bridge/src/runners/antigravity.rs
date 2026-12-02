@@ -6,7 +6,9 @@
 
 use super::errors::{failure, parse_json_object, run_failure};
 use super::prompt::full_prompt_text;
-use super::{AgentOutput, GenerateResult, Invocation, Parsed, RunContext, RunInput, Runner, model_args, path_string};
+use super::{
+    AgentOutput, GenerateResult, Invocation, Parsed, RunContext, RunInput, Runner, cli_schema, model_args, path_string,
+};
 use crate::protocol::{AgentId, Auth, BridgeError, ErrorKind};
 use serde_json::Value;
 
@@ -28,7 +30,7 @@ pub static RUNNER: Runner = Runner {
 fn invocation(input: &RunInput, context: &RunContext) -> Invocation {
     let mut invocation = Invocation::default();
     if let Some(schema) = &input.response_schema {
-        invocation.files.insert(SCHEMA.into(), Value::Object(schema.clone()).to_string());
+        invocation.files.insert(SCHEMA.into(), cli_schema(schema));
     }
     if input.auth == Auth::ApiKey {
         invocation
@@ -87,6 +89,16 @@ mod tests {
     use super::*;
     use crate::runners::test_support::{context, input, output};
     use serde_json::json;
+
+    #[test]
+    fn leaves_out_the_meta_schema_url_in_the_schema_file() {
+        let mut run = input();
+        let mut schema = crate::runners::test_support::schema();
+        schema.insert("$schema".into(), json!("https://json-schema.org/draft/2020-12/schema"));
+        run.response_schema = Some(schema);
+        let written: Value = serde_json::from_str(&invocation(&run, &context()).files["schema.json"]).unwrap();
+        assert!(written.get("$schema").is_none());
+    }
 
     #[test]
     fn passes_the_prompt_as_p_with_a_schema_file_sandboxed_under_the_timeout() {
