@@ -7,6 +7,8 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-02
+
 ### Added
 
 - Create a mod by describing a change in the side panel, optionally picking an element on the
@@ -41,3 +43,4 @@ Every Claymod release and what changed in it, newest first. Versions follow
 ### Security
 
 - Provider API keys saved in Claymod are encrypted in the browser.
+
