@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "ea2282fe-ee37-56ad-9a8c-ffcdb598a6fc",
+  "name": "Lobsters: hide tags",
+  "description": "Hides Lobsters stories with the tags you don't want to read (ai and vibecoding by default) and says how many were hidden. Edit TAGS in the code.",
+  "matches": ["https://lobste.rs/*"],
+  "css": "li.story.claymod-hidden-tag { display: none !important; }\n#claymod-hidden-note { font-size: 0.85em; color: #888; margin: 0 0 0.75em 0; padding: 0.25em 0.5em; border-left: 3px solid #ac130d; }",
+  "js": "(function () {\n  // Stories with any of these tags are hidden.\n  var TAGS = ['ai', 'vibecoding'];\n  var TAG_SEL = TAGS.map(function (t) { return 'a.tag.tag_' + t; }).join(', ');\n  function update() {\n    var list = document.querySelector('ol.stories');\n    if (!list) return;\n    var n = 0;\n    list.querySelectorAll('li.story').forEach(function (story) {\n      var hide = !!story.querySelector(TAG_SEL);\n      story.classList.toggle('claymod-hidden-tag', hide);\n      if (hide) n++;\n    });\n    var note = document.getElementById('claymod-hidden-note');\n    if (n === 0) { if (note) note.remove(); return; }\n    if (!note) {\n      note = document.createElement('div');\n      note.id = 'claymod-hidden-note';\n      list.parentNode.insertBefore(note, list);\n    }\n    var text = n + (n === 1 ? ' story' : ' stories') + ' tagged ' + TAGS.join('/') + ' hidden';\n    if (note.textContent !== text) note.textContent = text;\n  }\n  update();\n  var target = document.querySelector('main#inside') || document.body;\n  var pending = false;\n  new MutationObserver(function (muts) {\n    for (var i = 0; i < muts.length; i++) {\n      var t = muts[i].target;\n      if (t && t.id === 'claymod-hidden-note') return;\n    }\n    if (pending) return;\n    pending = true;\n    requestAnimationFrame(function () { pending = false; update(); });\n  }).observe(target, { childList: true, subtree: true });\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "#inside",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

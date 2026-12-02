@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "8c1c7752-a6a6-5357-a8f3-4f7fa32fd140",
+  "name": "BBC News: mute words",
+  "description": "Hides BBC News stories whose headline mentions any of your muted words. The defaults are examples; edit WORDS in the code to choose your own.",
+  "matches": ["https://www.bbc.com/*", "https://www.bbc.co.uk/*"],
+  "css": ".claymod-muted-story { display: none !important; }",
+  "js": "(function () {\n  // Stories whose headline contains any of these words are hidden.\n  var WORDS = ['football', 'Premier League', 'royal family'];\n  var RE = new RegExp('\\\\b(' + WORDS.map(function (w) {\n    return w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n  }).join('|') + \")('s)?\\\\b\", 'i');\n  var HEAD_SEL = '[data-testid=\"card-headline\"], h2, h3';\n\n  function cardOf(el) {\n    var card = el.closest('[class*=\"IndexCard-styles__IndexCardStyled\"], [data-testid$=\"-card\"]');\n    if (!card) card = el.closest('article, li');\n    if (!card || card.id === 'bbc-main') return null;\n    // Collapse the wrapping grid cell/list item if the card is its only content\n    var p = card.parentElement;\n    if (p && (p.tagName === 'LI' || /GridItem-styles/.test(p.className || '')) && p.children.length === 1) {\n      return p;\n    }\n    return card;\n  }\n\n  function scan(root) {\n    var scope = root && root.querySelectorAll ? root : document;\n    var heads = scope.querySelectorAll(HEAD_SEL);\n    for (var i = 0; i < heads.length; i++) {\n      var h = heads[i];\n      if (h.dataset.claymodChecked === '1') continue;\n      var text = h.textContent || '';\n      if (!text.trim()) continue;\n      h.dataset.claymodChecked = '1';\n      if (!RE.test(text)) continue;\n      if (!h.closest('#bbc-main, main')) continue;\n      var target = cardOf(h);\n      if (target) target.classList.add('claymod-muted-story');\n    }\n  }\n\n  scan(document);\n  var pending = false;\n  new MutationObserver(function () {\n    if (pending) return;\n    pending = true;\n    requestAnimationFrame(function () {\n      pending = false;\n      scan(document);\n    });\n  }).observe(document.body, { childList: true, subtree: true, characterData: true });\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "#bbc-main",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

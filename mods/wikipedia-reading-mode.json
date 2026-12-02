@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "cd5636b2-cd2d-54f1-a36b-d982709e0132",
+  "name": "Wikipedia: reading mode",
+  "description": "Hides Wikipedia's menus, sidebars and tools and sets the article in a centered 720px column with a larger serif font.",
+  "matches": ["https://*.wikipedia.org/wiki/*"],
+  "css": ".mw-jump-link,\n.vector-header-container,\n.vector-sticky-header-container,\n#vector-sticky-header,\n.vector-column-start,\n.vector-column-end,\n.vector-page-toolbar,\n.vector-sitenotice-container,\n#vector-page-titlebar-toc,\n#p-lang-btn,\n.mw-indicators,\n.mw-editsection,\n#p-dock-bottom {\n  display: none !important;\n}\n\n.mw-page-container {\n  max-width: 720px !important;\n  min-width: 0 !important;\n  margin: 0 auto !important;\n  padding: 0 20px !important;\n  box-sizing: content-box !important;\n}\n\n.mw-page-container-inner {\n  display: block !important;\n}\n\n.mw-content-container,\nmain#content.mw-body {\n  max-width: none !important;\n  width: auto !important;\n  margin: 0 !important;\n  padding: 0 !important;\n  grid-column: auto !important;\n}\n\n.mw-body-header.vector-page-titlebar {\n  display: block !important;\n  box-shadow: none !important;\n  margin-top: 2em !important;\n}\n\n#firstHeading {\n  font-family: Georgia, \"Times New Roman\", serif !important;\n  font-size: 2.4em !important;\n}\n\n#bodyContent,\n#mw-content-text .mw-parser-output {\n  font-family: Georgia, Cambria, \"Times New Roman\", serif !important;\n  font-size: 1.2rem !important;\n  line-height: 1.7 !important;\n}\n\n#mw-content-text .mw-parser-output .mw-heading h2,\n#mw-content-text .mw-parser-output .mw-heading h3 {\n  font-family: Georgia, \"Times New Roman\", serif !important;\n}\n\n#mw-content-text .infobox,\n#mw-content-text .navbox,\n#mw-content-text .reflist {\n  font-size: 0.8em !important;\n}\n\n#mw-content-text img,\n#mw-content-text figure,\n#mw-content-text table {\n  max-width: 100% !important;\n}\n\n.mw-footer-container {\n  margin: 0 !important;\n  padding: 0 !important;\n}",
+  "runAt": "document_start",
+  "checks": [
+    {
+      "selector": ".mw-page-container",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

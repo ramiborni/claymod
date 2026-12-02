@@ -27,10 +27,9 @@ describe("starter mods", () => {
   });
 
   test("every starter mod is exercised by the fixture tests", () => {
-    const suite = readFileSync(
-      path.join(dir, "../packages/extension/tests/e2e/starter-mods.e2e.ts"),
-      "utf8",
-    );
+    const suite = ["starter-mods.e2e.ts", "site-mods.e2e.ts"]
+      .map((file) => readFileSync(path.join(dir, "../packages/extension/tests/e2e", file), "utf8"))
+      .join("\n");
     for (const file of files) expect(suite).toContain(`"${file.replace(/\.json$/, "")}"`);
   });
 });

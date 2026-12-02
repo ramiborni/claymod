@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "7ff0cc3b-3bb5-5218-9164-babdc0b0de14",
+  "name": "Hacker News: hide low-score stories",
+  "description": "Hides Hacker News stories with fewer than 100 points. Edit MIN in the code to change the threshold.",
+  "matches": ["https://news.ycombinator.com/*"],
+  "css": "tr.claymod-lowscore-hidden { display: none !important; }",
+  "js": "(function () {\n  // Stories with fewer points than this are hidden.\n  var MIN = 100;\n  function process() {\n    var rows = document.querySelectorAll('tr.athing.submission');\n    rows.forEach(function (row) {\n      if (row.dataset.claymodChecked === '1') return;\n      var score = document.getElementById('score_' + row.id);\n      if (!score) return;\n      row.dataset.claymodChecked = '1';\n      var pts = parseInt(score.textContent, 10);\n      if (isNaN(pts) || pts >= MIN) return;\n      row.classList.add('claymod-lowscore-hidden');\n      var sub = row.nextElementSibling;\n      if (sub) {\n        sub.classList.add('claymod-lowscore-hidden');\n        var spacer = sub.nextElementSibling;\n        if (spacer && spacer.classList.contains('spacer')) spacer.classList.add('claymod-lowscore-hidden');\n      }\n    });\n  }\n  process();\n  var bigbox = document.getElementById('bigbox') || document.body;\n  new MutationObserver(process).observe(bigbox, { childList: true, subtree: true });\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "#hnmain",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

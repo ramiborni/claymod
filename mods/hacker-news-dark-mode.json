@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ffc28cfe-d0bc-50e2-ba5e-4f8ec9855bd3",
+  "name": "Hacker News: dark mode",
+  "description": "A dark theme for Hacker News that keeps the orange header and dims older comments the way the site does.",
+  "matches": ["https://news.ycombinator.com/*"],
+  "css": "html, body { background-color: #121212 !important; color: #d4d4d4 !important; color-scheme: dark; }\n#hnmain, #hnmain td, table[bgcolor=\"#f6f6ef\"], td[bgcolor=\"#f6f6ef\"] { background-color: #1b1b1b !important; }\n#hnmain > tbody > tr:first-child > td, td[bgcolor=\"#ff6600\"] { background-color: #b34700 !important; }\n#hnmain { color: #d4d4d4 !important; }\n.pagetop, .pagetop a, .hnname a { color: #111 !important; }\na:link { color: #e0e0e0 !important; }\na:visited, .titleline > a:visited { color: #8a8a8a !important; }\n.titleline > a { color: #e6e6e6 !important; }\n.subtext, .subtext a, .subline, .subline a, .comhead, .comhead a, .sitestr, .rank, .age a, .hnuser, .navs, .navs a { color: #8f8f8f !important; }\n.commtext, .commtext.c00, .toptext, .comment, td, p { color: #d4d4d4 !important; }\n.commtext a, .toptext a { color: #7fb3ff !important; }\n.commtext.c5a, .commtext.c73 { color: #9a9a9a !important; }\n.commtext.c82, .commtext.c88 { color: #7a7a7a !important; }\n.commtext.c9c, .commtext.cae { color: #5e5e5e !important; }\n.commtext.cbe, .commtext.cce, .commtext.cdd { color: #484848 !important; }\n.hnmore a, a.morelink, .yclinks a { color: #bdbdbd !important; }\n.votearrow, .votelinks a div { filter: invert(0.7) !important; }\npre, code { background-color: #262626 !important; color: #e0e0e0 !important; }\ninput, textarea, select { background-color: #262626 !important; color: #e6e6e6 !important; border: 1px solid #444 !important; }\ninput[type=\"submit\"], button { background-color: #333 !important; color: #e6e6e6 !important; }\n#hnmain > tbody > tr:last-child td[bgcolor], #hnmain table[bgcolor=\"#ff6600\"] { background-color: #b34700 !important; }\nimg[src*=\"s.gif\"] { opacity: 0.3; }\nfont[color] { color: inherit !important; }",
+  "runAt": "document_start",
+  "checks": [
+    {
+      "selector": "#hnmain",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

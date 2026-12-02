@@ -8,6 +8,13 @@ withdrawn and can no longer be downloaded. Downloads for each version are on the
 
 ## [Unreleased]
 
+### Added
+
+- Ten starter mods for specific sites: block sites and search elsewhere on DuckDuckGo, a stale
+  package warning on PyPI, a repo freshness banner on GitHub, low-score filtering, dark mode and
+  top-level comments on Hacker News, hidden tags on Lobsters, muted words on BBC News, and a
+  reading mode for Wikipedia. Import them from `mods/`.
+
 ## [0.1.1] - 2026-12-02
 
 ### Fixed

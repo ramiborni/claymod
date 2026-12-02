@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "e3876ff8-f4d1-5120-a9e8-a5d5d0183511",
+  "name": "Hacker News: top-level comments only",
+  "description": "Shows only the top-level comments in a Hacker News thread and hides all replies, for a quick skim.",
+  "matches": ["https://news.ycombinator.com/item*"],
+  "css": "table.comment-tree tr.athing.comtr:has(> td td.ind[indent]:not([indent=\"0\"])),\ntable.comment-tree tr.athing.comtr:has(td.ind > img:not([width=\"0\"])) {\n  display: none !important;\n}",
+  "runAt": "document_start",
+  "checks": [
+    {
+      "selector": "#hnmain",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

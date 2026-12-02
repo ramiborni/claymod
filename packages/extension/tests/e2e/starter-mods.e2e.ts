@@ -1,61 +1,15 @@
 /**
  * Every starter mod in /mods is applied to a synthetic fixture page and must make its change.
- * The mods run on every site, so this uses a plain page: CSS as a style tag, JS evaluated.
+ * These mods run on every site, so they share one plain page. Site mods: site-mods.e2e.ts.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { test as base, chromium, type Page } from "@playwright/test";
-import { type MockServer, startMockServer } from "./mock-server";
+import { apply, expect, isGeneric, mods, open, style, test } from "./mod-fixture";
 
-const modsDir = path.resolve(import.meta.dirname, "../../../../mods");
-
-interface StarterMod {
-  name: string;
-  css?: string;
-  js?: string;
-}
-
-const mods: Record<string, StarterMod> = Object.fromEntries(
-  readdirSync(modsDir)
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => [
-      file.replace(/\.json$/, ""),
-      JSON.parse(readFileSync(path.join(modsDir, file), "utf8")),
-    ]),
-);
-
-const test = base.extend<{ server: MockServer; page: Page }>({
-  // biome-ignore lint/correctness/noEmptyPattern: Playwright fixtures require a destructuring pattern.
-  server: async ({}, use) => {
-    const server = await startMockServer();
-    await use(server);
-    await server.close();
-  },
-  page: async ({ server }, use) => {
-    const browser = await chromium.launch();
-    const page = await browser.newPage();
-    await page.goto(`${server.origin}/fixtures/starter.html`);
-    await use(page);
-    await browser.close();
-  },
+test.beforeEach(async ({ page, server }) => {
+  await open(page, server, "starter.html");
 });
-const expect = test.expect;
 
-async function apply(page: Page, slug: string) {
-  const mod = mods[slug];
-  if (!mod) throw new Error(`No starter mod ${slug}`);
-  if (mod.css) await page.addStyleTag({ content: mod.css });
-  if (mod.js) await page.evaluate(mod.js);
-}
-
-const style = (page: Page, selector: string, property: string) =>
-  page
-    .locator(selector)
-    .first()
-    .evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
-
-test("there are ten starter mods", () => {
-  expect(Object.keys(mods)).toHaveLength(10);
+test("there are ten starter mods for every site", () => {
+  expect(Object.values(mods).filter(isGeneric)).toHaveLength(10);
 });
 
 test("hide-cookie-banners hides common consent banners", async ({ page }) => {

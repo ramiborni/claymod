@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "61dd48f5-63af-5b7c-bbd5-b196ea486372",
+  "name": "PyPI: stale package warning",
+  "description": "Shows a red banner on a PyPI project when its latest release is more than two years old, so you notice unmaintained dependencies before installing them.",
+  "matches": ["https://pypi.org/project/*"],
+  "css": ".claymod-stale-banner{display:block!important;background:#c62828!important;color:#fff!important;font-size:1.5rem!important;font-weight:700!important;line-height:1.4!important;text-align:center!important;padding:20px 16px!important;margin:0!important;border-bottom:4px solid #8e0000!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;}\n.claymod-stale-banner small{display:block!important;font-size:1rem!important;font-weight:400!important;margin-top:4px!important;opacity:.95!important;}",
+  "js": "(function(){\n  var TWO_YEARS_MS = 2 * 365.25 * 24 * 3600 * 1000;\n  function getDate(t){\n    if(!t) return null;\n    var d = new Date(t.getAttribute('datetime') || t.textContent.trim());\n    return isNaN(d.getTime()) ? null : d;\n  }\n  function latestDate(){\n    var releases = document.querySelectorAll('#history .release-timeline .release');\n    var fallback = null;\n    for (var i = 0; i < releases.length; i++){\n      var r = releases[i];\n      var d = getDate(r.querySelector('time'));\n      if(!d) continue;\n      if(!fallback) fallback = d;\n      var txt = (r.textContent || '').toLowerCase();\n      if(txt.indexOf('pre-release') === -1 && txt.indexOf('yanked') === -1) return d;\n    }\n    if (fallback) return fallback;\n    return getDate(document.querySelector('#metadata .sidebar-section__data-block time, .project-description__sidebar time'));\n  }\n  function run(){\n    if(document.querySelector('.claymod-stale-banner')) return true;\n    var main = document.querySelector('main#content');\n    if(!main) return false;\n    var d = latestDate();\n    if(!d) return false;\n    var age = Date.now() - d.getTime();\n    if(age <= TWO_YEARS_MS) return true;\n    var years = (age / (365.25*24*3600*1000)).toFixed(1);\n    var b = document.createElement('div');\n    b.className = 'claymod-stale-banner';\n    b.setAttribute('role','alert');\n    b.textContent = '⚠ This package has not been released in ' + years + ' years';\n    var s = document.createElement('small');\n    s.textContent = 'Latest release: ' + d.toDateString() + '. It may be unmaintained.';\n    b.appendChild(s);\n    main.insertBefore(b, main.firstChild);\n    return true;\n  }\n  if(!run()){\n    var obs = new MutationObserver(function(){ if(run()) obs.disconnect(); });\n    obs.observe(document.documentElement, {childList:true, subtree:true});\n    setTimeout(function(){ obs.disconnect(); }, 15000);\n  }\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "main#content",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

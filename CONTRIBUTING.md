@@ -39,11 +39,13 @@ Pick one of these. Both are self-contained and reviewed quickly.
 
 1. Create `mods/<what-it-does>.json` following the [mod format](docs/mod-format.md).
    Use match patterns as narrow as the change allows, and at least one check selector.
-2. Extend the **synthetic** fixture page `packages/extension/tests/fixtures/starter.html` (or add
-   your own) with the structure your selectors rely on. Write it by hand: never copy a real
+2. Give it a **synthetic** fixture page with the structure your selectors rely on: extend
+   `packages/extension/tests/fixtures/starter.html` for a mod that runs on every site, or add
+   `site-<name>.html` for a mod written for one site. Write it by hand: never copy a real
    site's HTML.
-3. Add a test to `packages/extension/tests/e2e/starter-mods.e2e.ts` showing the mod makes its
-   change on the fixture (`mods/mods.test.ts` fails until you do).
+3. Add a test showing the mod makes its change on the fixture, in
+   `packages/extension/tests/e2e/starter-mods.e2e.ts` (every site) or `site-mods.e2e.ts` (one
+   site). `mods/mods.test.ts` fails until you do.
 4. Run `bun run check && bun test`, describe the change in CHANGELOG.md, open a PR.
 
 ### Option B: add a model provider

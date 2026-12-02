@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "5d2e933d-3d47-5c88-80c1-d1b6208033f9",
+  "name": "GitHub: repo freshness banner",
+  "description": "Shows a banner on GitHub repositories with how long ago the last commit was: green when recent, red when older than a year.",
+  "matches": ["https://github.com/*/*"],
+  "css": "#claymod-freshness-banner{display:block!important;margin:12px auto 0!important;max-width:1280px;padding:10px 16px!important;border-radius:6px!important;font-size:14px!important;font-weight:600!important;border:1px solid transparent!important;box-sizing:border-box}\n#claymod-freshness-banner.cm-stale{background:#ffebe9!important;color:#82071e!important;border-color:#ff8182!important}\n#claymod-freshness-banner.cm-fresh{background:#dafbe1!important;color:#116329!important;border-color:#4ac26b!important}\n@media (prefers-color-scheme: dark){#claymod-freshness-banner.cm-stale{background:#3d1114!important;color:#ffa198!important;border-color:#da3633!important}#claymod-freshness-banner.cm-fresh{background:#0f2d1a!important;color:#7ee787!important;border-color:#2ea043!important}}",
+  "js": "(function(){\n  var ID='claymod-freshness-banner';\n  var SELS=['[data-testid=\"latest-commit\"] relative-time','[data-testid=\"latest-commit-details\"] relative-time','[data-testid=\"latest-commit\"] time','[data-testid=\"latest-commit-details\"] time'];\n  function findDate(){\n    for(var i=0;i<SELS.length;i++){\n      var els=document.querySelectorAll(SELS[i]);\n      for(var j=0;j<els.length;j++){\n        var dt=els[j].getAttribute('datetime');\n        if(dt){var d=new Date(dt);if(!isNaN(d))return d;}\n      }\n    }\n    return null;\n  }\n  function ago(d){\n    var s=Math.max(0,(Date.now()-d.getTime())/1000);\n    var units=[['year',31557600],['month',2629800],['week',604800],['day',86400],['hour',3600],['minute',60]];\n    for(var i=0;i<units.length;i++){\n      var n=Math.round(s/units[i][1]);\n      if(s>=units[i][1])return n+' '+units[i][0]+(n>1?'s':'')+' ago';\n    }\n    return 'just now';\n  }\n  var timer=null;\n  function update(){\n    timer=null;\n    var host=document.getElementById('repo-content-pjax-container');\n    var banner=document.getElementById(ID);\n    var d=findDate();\n    if(!host||!d){if(banner)banner.remove();return;}\n    var stale=(Date.now()-d.getTime())>365.25*86400000;\n    var text=(stale?'⚠️ Stale: ':'✅ Active: ')+'last commit was '+ago(d)+' ('+d.toLocaleDateString()+')';\n    var cls=stale?'cm-stale':'cm-fresh';\n    if(!banner){banner=document.createElement('div');banner.id=ID;banner.setAttribute('role','status');}\n    if(banner.parentNode!==host||host.firstChild!==banner)host.insertBefore(banner,host.firstChild);\n    if(banner.textContent!==text)banner.textContent=text;\n    if(banner.className!==cls)banner.className=cls;\n  }\n  function schedule(){if(!timer)timer=setTimeout(update,300);}\n  update();\n  new MutationObserver(function(muts){\n    for(var i=0;i<muts.length;i++){\n      var t=muts[i].target;\n      if(t&&(t.id===ID||(t.closest&&t.closest('#'+ID))))continue;\n      schedule();return;\n    }\n  }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['datetime']});\n  document.addEventListener('turbo:load',schedule);\n  window.addEventListener('popstate',schedule);\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "#repo-content-pjax-container",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

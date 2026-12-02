@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "c32af99f-dd2f-51d5-b1b2-3112a4f6cc7d",
+  "name": "DuckDuckGo: block sites",
+  "description": "Hides DuckDuckGo results from sites you don't trust (w3schools, GeeksforGeeks, Pinterest, Quora by default) and says how many were hidden. Edit BLOCK in the code to change the list.",
+  "matches": ["https://duckduckgo.com/?*"],
+  "css": "[data-claymod-blocked-hidden] { display: none !important; }\n#claymod-blocked-note { font-size: 13px; opacity: 0.7; margin: 4px 0 12px; padding: 0; list-style: none; }",
+  "js": "(function () {\n  // Sites to hide. Subdomains are hidden too.\n  var BLOCK = ['w3schools.com', 'geeksforgeeks.org', 'pinterest.com', 'quora.com'];\n  function isBlocked(host) {\n    host = (host || '').toLowerCase().replace(/^www\\./, '');\n    if (!host) return false;\n    if (/(^|\\.)pinterest\\.[a-z.]+$/.test(host)) return true;\n    return BLOCK.some(function (d) { return host === d || host.endsWith('.' + d); });\n  }\n  function hostOf(article) {\n    var a = article.querySelector('h2 a[href]') || article.querySelector('a[href^=\"http\"]');\n    if (a) {\n      try { return new URL(a.href, location.href).hostname; } catch (e) {}\n    }\n    var m = article.querySelector('[id^=\"contextMenu-\"]');\n    if (m) return m.id.slice('contextMenu-'.length).split('/')[0];\n    return '';\n  }\n  function run() {\n    var articles = document.querySelectorAll('article[id^=\"r1-\"], article[data-testid=\"result\"]');\n    articles.forEach(function (art) {\n      if (art.hasAttribute('data-claymod-blocked-checked')) return;\n      var host = hostOf(art);\n      if (!host) return;\n      art.setAttribute('data-claymod-blocked-checked', '');\n      if (isBlocked(host)) {\n        var target = art.closest('li') || art;\n        target.setAttribute('data-claymod-blocked-hidden', '');\n        art.setAttribute('data-claymod-blocked-blocked', '');\n      }\n    });\n    var count = document.querySelectorAll('article[data-claymod-blocked-blocked]').length;\n    var list = document.querySelector('ol.react-results--main');\n    var note = document.getElementById('claymod-blocked-note');\n    if (!list) return;\n    if (count === 0) {\n      if (note) note.remove();\n      return;\n    }\n    if (!note || note.nextElementSibling !== list) {\n      if (note) note.remove();\n      note = document.createElement('div');\n      note.id = 'claymod-blocked-note';\n      list.parentNode.insertBefore(note, list);\n    }\n    var text = 'Hid ' + count + ' result' + (count === 1 ? '' : 's') + ' from blocked sites.';\n    if (note.textContent !== text) note.textContent = text;\n  }\n  var scheduled = false;\n  function schedule() {\n    if (scheduled) return;\n    scheduled = true;\n    requestAnimationFrame(function () { scheduled = false; run(); });\n  }\n  run();\n  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "ol.react-results--main",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "61b0cb03-74f9-52be-aab7-ceb90964114c",
+  "name": "DuckDuckGo: search elsewhere",
+  "description": "Adds buttons under the search box that run the same search on Google, Brave Search or Stack Overflow.",
+  "matches": ["https://duckduckgo.com/?*"],
+  "css": "#claymod-alt-search{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:10px auto 6px!important;padding:0 16px;max-width:1200px;box-sizing:border-box;font-size:13px;}\n#claymod-alt-search .cm-label{opacity:.7;margin-right:2px;}\n#claymod-alt-search a.cm-btn{display:inline-flex;align-items:center;padding:5px 12px;border:1px solid rgba(128,128,128,.45);border-radius:999px;color:inherit!important;text-decoration:none!important;background:transparent;line-height:1.3;transition:background .15s,border-color .15s;}\n#claymod-alt-search a.cm-btn:hover,#claymod-alt-search a.cm-btn:focus-visible{background:rgba(128,128,128,.15);border-color:rgba(128,128,128,.8);}",
+  "js": "(function(){\n  var ID='claymod-alt-search';\n  var ENGINES=[\n    ['Google','https://www.google.com/search?q='],\n    ['Brave Search','https://search.brave.com/search?q='],\n    ['Stack Overflow','https://stackoverflow.com/search?q=']\n  ];\n  function getQuery(){\n    var inp=document.getElementById('search_form_input');\n    var v=inp&&inp.value?inp.value.trim():'';\n    if(v) return v;\n    try{return (new URLSearchParams(location.search).get('q')||'').trim();}catch(e){return '';}\n  }\n  function updateLinks(){\n    var bar=document.getElementById(ID);\n    if(!bar) return;\n    var q=getQuery();\n    bar.querySelectorAll('a.cm-btn').forEach(function(a){\n      a.href=a.getAttribute('data-base')+encodeURIComponent(q);\n    });\n    bar.style.display=q?'':'none';\n  }\n  function build(){\n    var bar=document.createElement('div');\n    bar.id=ID;\n    var label=document.createElement('span');\n    label.className='cm-label';\n    label.textContent='Search on:';\n    bar.appendChild(label);\n    ENGINES.forEach(function(e){\n      var a=document.createElement('a');\n      a.className='cm-btn';\n      a.textContent=e[0];\n      a.setAttribute('data-base',e[1]);\n      a.rel='noopener noreferrer';\n      a.addEventListener('mousedown',updateLinks);\n      a.addEventListener('focus',updateLinks);\n      a.addEventListener('mouseenter',updateLinks);\n      bar.appendChild(a);\n    });\n    return bar;\n  }\n  function ensure(){\n    if(!document.body||!document.body.classList.contains('body--serp')) return;\n    var existing=document.getElementById(ID);\n    var header=document.getElementById('header');\n    if(!header) return;\n    var parent=header.parentNode;\n    if(existing && existing.parentNode===parent && existing.previousElementSibling===header){updateLinks();return;}\n    if(existing) existing.remove();\n    parent.insertBefore(build(),header.nextSibling);\n    updateLinks();\n  }\n  ensure();\n  var pending=false;\n  new MutationObserver(function(){\n    if(pending) return;\n    pending=true;\n    requestAnimationFrame(function(){pending=false;ensure();});\n  }).observe(document.documentElement,{childList:true,subtree:true});\n  document.addEventListener('input',function(e){if(e.target&&e.target.id==='search_form_input') updateLinks();},true);\n  window.addEventListener('popstate',updateLinks);\n})();",
+  "runAt": "document_idle",
+  "checks": [
+    {
+      "selector": "#header",
+      "expect": "exists"
+    }
+  ],
+  "version": 1,
+  "createdBy": {
+    "provider": "claymod",
+    "model": "starter"
+  },
+  "createdAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "history": []
+}

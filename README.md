@@ -55,10 +55,26 @@ file is listed in `SHA256SUMS` and has a build provenance attestation:
 4. The site's mods are listed under the field: switch them off and on, open one for its code,
    rename, undo, export or delete. A red **Repair** appears when a mod stops matching the page.
 
-**Starter mods.** Ten ready-made mods live in [`mods/`](mods/): hide cookie banners, comfortable
-reading width, larger text, underlined links, visible keyboard focus, reduce motion, hide
-newsletter pop-ups, hide share bars, a simple dark mode and stop autoplaying video. Download one
-and use **Import…** in the panel.
+## What people use it for
+
+Real requests, each turned into a mod by Claude Code through Claymod in 10 to 25 seconds:
+
+- **Clean up search.** "Hide results from w3schools, GeeksforGeeks, Pinterest and Quora" on
+  DuckDuckGo, with a note saying how many were hidden. "Add buttons to run the same search on
+  Google and Brave."
+- **Check a dependency before installing it.** "Warn me if this package hasn't been released in two
+  years" on PyPI. "Show how long ago this repo's last commit was" on GitHub.
+- **Read only what you want.** "Hide stories under 100 points" or "only top-level comments" on
+  Hacker News. "Hide stories tagged ai" on Lobsters. "Mute stories that mention …" on BBC News.
+- **Read comfortably.** "Reading mode" on Wikipedia: no menus, a centered serif column. "Dark mode"
+  on Hacker News. "Hide the sidebars" on Stack Overflow, GitHub or MDN.
+- **Remove what annoys you.** "Remove YouTube Shorts everywhere." "Text-only news, no images."
+
+**Starter mods.** Twenty ready-made mods live in [`mods/`](mods/). Ten work on every website (hide
+cookie banners, comfortable reading width, larger text, underlined links, visible keyboard focus,
+reduce motion, hide newsletter pop-ups, hide share bars, a simple dark mode, stop autoplaying
+video). Ten are the site examples above: DuckDuckGo, PyPI, GitHub, Hacker News, Lobsters, BBC News
+and Wikipedia. Download one and use **Import…** in the panel.
 
 ## Develop
 
@@ -78,7 +94,7 @@ bun dev        # opens Chrome with Claymod loaded
 | `packages/core` | Pure TypeScript: mod schema, prompts, model providers, validation, health checks |
 | `packages/extension` | The Chrome extension (WXT, Manifest V3) |
 | `packages/bridge` | `claymod-bridge`: native messaging host for local agents, MCP server |
-| `mods/` | Starter mods, validated in CI and tested on a synthetic page |
+| `mods/` | Starter mods, validated in CI and each tested on a synthetic page |
 | `docs/` | [Architecture](docs/architecture.md), [mod format](docs/mod-format.md), [roadmap](docs/roadmap.md), [decisions](docs/decisions), [screenshots](docs/screenshots) |
 
 ## Contributing
