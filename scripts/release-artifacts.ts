@@ -2,7 +2,9 @@
  * Builds every release artifact into dist/release (the workflow calls this too, so a local run
  * is a real dry run):
  *   claymod-extension-<version>-chrome.zip     the extension, ready for the Chrome Web Store
- *   claymod-bridge-<version>-<os>-<arch>[.exe]  claymod-bridge for macOS arm64/x64, Linux x64, Windows x64
+ *   claymod-bridge-<version>-<os>-<arch>[.exe]  claymod-bridge for macOS, Linux and Windows,
+ *                                               arm64 and x64 (packages/bridge/scripts/targets.ts)
+ *   claymod-bridge .deb / .rpm / .pkg.tar.zst   Linux packages, amd64 and arm64 (needs nfpm)
  *   SHA256SUMS                                  checksums of the files above
  * and dist/release-notes.md from this version's section of CHANGELOG.md.
  */
@@ -17,7 +19,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { binaryName, TARGET_NAMES } from "../packages/bridge/scripts/targets";
 import { releaseNotes } from "./changelog";
+import { buildLinuxPackages } from "./linux-packages";
 
 const root = path.resolve(import.meta.dir, "..");
 const out = path.join(root, "dist/release");
@@ -52,12 +56,18 @@ copyFileSync(path.join(outputDir, zip), path.join(out, `claymod-extension-${vers
 
 // claymod-bridge for every target.
 run(["bun", "run", "compile:all"], path.join(root, "packages/bridge"));
-for (const target of ["darwin-arm64", "darwin-x64", "linux-x64", "windows-x64"]) {
-  const ext = target.startsWith("windows") ? ".exe" : "";
+for (const target of TARGET_NAMES) {
   copyFileSync(
-    path.join(root, `packages/bridge/dist/claymod-bridge-${target}${ext}`),
-    path.join(out, `claymod-bridge-${version}-${target}${ext}`),
+    path.join(root, "packages/bridge/dist", binaryName(target)),
+    path.join(out, binaryName(target).replace("claymod-bridge-", `claymod-bridge-${version}-`)),
   );
+}
+
+// Linux packages. CI installs nfpm; locally they're skipped with a note if it's missing.
+if (!buildLinuxPackages({ root, out, version })) {
+  if (process.env.CI)
+    throw new Error("nfpm isn't installed, so the Linux packages can't be built.");
+  console.warn("! nfpm not found: skipping .deb/.rpm/Arch packages (https://nfpm.goreleaser.com).");
 }
 
 const files = readdirSync(out).sort();

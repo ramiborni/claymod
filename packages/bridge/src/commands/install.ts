@@ -12,16 +12,25 @@ import {
   browserDataDir,
   browsersFor,
   configDir,
+  isFlatpak,
   manifestPath,
   registryKey,
 } from "../paths";
+import {
+  flatpakHostAccess,
+  flatpakOverrideCommand,
+  flatpakWrapperPath,
+  hasSnapChromium,
+  SNAP_CHROMIUM_WARNING,
+} from "../sandboxed-browsers";
 import { EXTENSION_ID, planInstall } from "./install-plan";
 
-export const INSTALL_HELP = `Usage: claymod-bridge install --extension-id <id> [--browser chrome|chromium|chrome-for-testing|all]
+export const INSTALL_HELP = `Usage: claymod-bridge install --extension-id <id> [--browser <browser>|all]
 
 Registers claymod-bridge with Chrome so the Claymod extension can run local agents.
   --extension-id  Claymod's extension ID (shown in Claymod settings > Local agent). Repeatable.
-  --browser       Which browser to register with. Default: every installed one (or Chrome).
+  --browser       chrome, chromium, chrome-for-testing, or on Linux chrome-flatpak and
+                  chromium-flatpak. Default: every installed one (or Chrome).
 
 Run it from a terminal where your agent CLIs (claude, codex, gemini, agy) work: the bridge
 remembers this terminal's PATH, because Chrome often starts with a shorter one.`;
@@ -49,6 +58,19 @@ function chooseBrowsers(option: string | undefined, context: CommandContext): Br
   }
   const installed = supported.filter((b) => existsSync(browserDataDir(b, context)));
   return installed.length > 0 ? installed : ["chrome"];
+}
+
+/** What a Flatpak or Snap browser still needs before it can start the bridge. */
+function reportSandboxes(browsers: Browser[], context: CommandContext) {
+  for (const browser of browsers) {
+    if (!isFlatpak(browser) || flatpakHostAccess(browser, context)) continue;
+    context.out(
+      `! ${BROWSER_LABELS[browser]} needs permission to start programs outside its sandbox. Run:`,
+    );
+    context.out(`    ${flatpakOverrideCommand(browser)}`);
+    context.out("  then restart the browser.");
+  }
+  if (hasSnapChromium(context)) context.out(SNAP_CHROMIUM_WARNING);
 }
 
 export const install: Command = async (args, context) => {
@@ -111,6 +133,7 @@ export const install: Command = async (args, context) => {
     context.out(`✓ Registered with ${BROWSER_LABELS[browser]}: ${manifestPath(browser, context)}`);
   }
   context.out(`  Allowed extension: ${extensionIds.join(", ")}`);
+  reportSandboxes(browsers, context);
   context.out("Next: open Claymod settings, choose Local agent and click Test connection.");
   return 0;
 };
@@ -131,6 +154,7 @@ export const uninstall: Command = async (args, context) => {
       await rm(path, { force: true });
       context.out(`✓ Removed ${BROWSER_LABELS[browser]} registration: ${path}`);
     }
+    if (isFlatpak(browser)) await rm(flatpakWrapperPath(browser, context.home), { force: true });
     if (context.platform === "win32") await reg(context, ["delete", registryKey(browser), "/f"]);
   }
   for (const agent of AGENT_IDS) {

@@ -7,6 +7,21 @@ Every Claymod release and what changed in it, newest first. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- claymod-bridge packages for Linux: `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE,
+  RHEL) and Arch Linux, for x64 and ARM.
+- claymod-bridge for Linux ARM (arm64) and Windows on ARM.
+- claymod-bridge works with Chrome and Chromium installed from Flathub. `install` sets them up
+  and tells you the one permission they need.
+
+### Changed
+
+- The x64 builds of claymod-bridge also run on older CPUs (before about 2013) instead of
+  stopping with "Illegal instruction".
+- `install` and `doctor` explain that Chromium from Snap can't run claymod-bridge, and what to
+  use instead.
+
 ## [0.0.1] - 2026-12-02
 
 ### Added

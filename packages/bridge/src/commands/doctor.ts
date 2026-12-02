@@ -4,10 +4,16 @@ import { readConfig } from "../config";
 import type { Command, CommandContext } from "../context";
 import { agentEnv } from "../env";
 import { linkPaths } from "../mcp/link-paths";
-import { BROWSER_LABELS, browsersFor, configDir, manifestPath } from "../paths";
+import { BROWSER_LABELS, browsersFor, configDir, isFlatpak, manifestPath } from "../paths";
 import { RUNNERS } from "../runners";
 import { agentSearchPath } from "../runners/run-agent";
 import type { AgentRunner } from "../runners/types";
+import {
+  flatpakHostAccess,
+  flatpakOverrideCommand,
+  hasSnapChromium,
+  SNAP_CHROMIUM_WARNING,
+} from "../sandboxed-browsers";
 
 export const DOCTOR_HELP = `Usage: claymod-bridge doctor
 
@@ -37,6 +43,12 @@ function registration(context: CommandContext): { lines: string[]; ok: boolean }
         );
         continue;
       }
+      if (isFlatpak(browser) && !flatpakHostAccess(browser, context)) {
+        lines.push(
+          `✗ ${BROWSER_LABELS[browser]}: can't start programs outside its sandbox. Fix: ${flatpakOverrideCommand(browser)}, then restart the browser.`,
+        );
+        continue;
+      }
       ok = true;
       lines.push(`✓ ${BROWSER_LABELS[browser]}: registered (${path})`);
       lines.push(`    allowed: ${(manifest.allowed_origins ?? []).join(", ") || "none"}`);
@@ -44,6 +56,7 @@ function registration(context: CommandContext): { lines: string[]; ok: boolean }
       lines.push(`✗ ${BROWSER_LABELS[browser]}: ${path} isn't valid JSON. ${FIX_INSTALL}`);
     }
   }
+  if (hasSnapChromium(context)) lines.push(SNAP_CHROMIUM_WARNING);
   if (!ok) lines.push(`✗ Not registered with any browser. ${FIX_INSTALL}`);
   return { lines, ok };
 }

@@ -40,8 +40,9 @@ Claymod needs Chrome 135 or later.
    (Claymod tells you when a mod needs it).
 
 Optional: [claymod-bridge](docs/bridge.md) for local agents and MCP, also on the release page
-(macOS arm64/x64, Linux x64, Windows x64). Every release file is listed in `SHA256SUMS` and has a
-build provenance attestation: `gh attestation verify <file> --repo ramiborni/claymod`.
+(macOS, Linux and Windows on arm64 and x64, plus .deb, .rpm and Arch packages). Every release
+file is listed in `SHA256SUMS` and has a build provenance attestation:
+`gh attestation verify <file> --repo ramiborni/claymod`.
 
 ## Use it
 

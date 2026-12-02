@@ -34,10 +34,19 @@ retry) as every other provider, and you preview the mod before keeping it.
 ## Set up
 
 1. **Install an agent** and check it works in a terminal, for example `claude -p "hi"`.
-2. **Download `claymod-bridge`** for your system from the releases page
-   (`claymod-bridge-darwin-arm64`, `-darwin-x64`, `-linux-x64` or `-windows-x64.exe`), rename it
-   to `claymod-bridge` (`claymod-bridge.exe` on Windows), make it executable
-   (`chmod +x claymod-bridge`) and put it somewhere permanent, like `~/.local/bin`.
+2. **Install `claymod-bridge`** from the releases page:
+   - **Debian, Ubuntu, Mint:** `sudo apt install ./claymod-bridge_<version>-1_amd64.deb`
+     (`-1_arm64.deb` on ARM).
+   - **Fedora, RHEL:** `sudo dnf install ./claymod-bridge-<version>-1.x86_64.rpm`
+     (`.aarch64.rpm` on ARM). **openSUSE:** `sudo zypper install ./claymod-bridge-<version>-1.x86_64.rpm`.
+   - **Arch, Manjaro:** `sudo pacman -U ./claymod-bridge-<version>-1-x86_64.pkg.tar.zst`.
+   - **Any other system:** download the binary for it (`claymod-bridge-<version>-darwin-arm64`,
+     `-darwin-x64`, `-linux-x64`, `-linux-arm64`, `-windows-x64.exe` or `-windows-arm64.exe`),
+     rename it to `claymod-bridge` (`claymod-bridge.exe` on Windows), make it executable
+     (`chmod +x claymod-bridge`) and put it somewhere permanent, like `~/.local/bin`.
+
+   The Linux binaries and packages need glibc (every mainstream desktop distribution has it,
+   not Alpine). The x64 builds also run on CPUs older than 2013.
 3. **Open Claymod settings**, choose **Local agent**, open **Set up claymod-bridge** and copy the
    command. It contains your copy of Claymod's extension ID:
 
@@ -101,6 +110,24 @@ Windows: `%APPDATA%\Claymod`).
 | “… isn't signed in” | Run the CLI once in a terminal and sign in, or switch to an API key. |
 | “stopped unexpectedly” / anything else | Run `claymod-bridge doctor`. |
 | No system keychain (Linux without GNOME Keyring or KWallet) | Set the agent's API key variable in the environment Chrome starts with, or set `CLAYMOD_BRIDGE_NO_KEYCHAIN=1` to skip the keychain entirely. |
+
+**Flatpak browsers (Chrome or Chromium from Flathub).** `install` registers with them too
+(`--browser chrome-flatpak` or `chromium-flatpak` to pick one). A Flatpak browser can't start
+programs outside its sandbox, so Claymod registers a small wrapper inside the browser's own
+folder (`~/.var/app/<app id>/data/claymod/`) that starts the bridge with
+`flatpak-spawn --host`. That needs one permission, which `install` and `doctor` print for you:
+
+```bash
+flatpak override --user --talk-name=org.freedesktop.Flatpak com.google.Chrome   # or org.chromium.Chromium
+```
+
+Then restart the browser. Know the trade-off: this lets the browser (not just Claymod) run
+commands on your system, which weakens its Flatpak sandbox. If you'd rather not, install Chrome
+from google.com or Chromium from your distribution instead.
+
+**Snap Chromium (Ubuntu's default `chromium`).** Snap blocks the browser from starting programs
+outside the snap, so the bridge can't work with it; `install` and `doctor` warn when they find
+it. Use Chrome from google.com, or Chromium from Flathub (above) or another source.
 
 **Custom profiles.** On Linux and macOS, Chrome reads user-level hosts from
 `<user data dir>/NativeMessagingHosts`; the locations above are those folders for the default

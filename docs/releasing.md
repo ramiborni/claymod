@@ -12,7 +12,8 @@ manual step.
 | File | What it is |
 | --- | --- |
 | `claymod-extension-<version>-chrome.zip` | The extension (`wxt zip`), including the IBM Plex fonts and the on-device model libraries, verified against their pinned hashes |
-| `claymod-bridge-<version>-darwin-arm64` / `-darwin-x64` / `-linux-x64` / `-windows-x64.exe` | claymod-bridge, compiled with `bun build --compile` (about 90–120 MB each: they embed the Bun runtime) |
+| `claymod-bridge-<version>-darwin-arm64` / `-darwin-x64` / `-linux-arm64` / `-linux-x64` / `-windows-arm64.exe` / `-windows-x64.exe` | claymod-bridge, compiled with `bun build --compile` (about 100–120 MB each: they embed the Bun runtime). Targets are in `packages/bridge/scripts/targets.ts`; x64 uses Bun's baseline build so older CPUs work |
+| `claymod-bridge_<version>-1_amd64.deb` / `-1_arm64.deb`, `claymod-bridge-<version>-1.x86_64.rpm` / `.aarch64.rpm`, `claymod-bridge-<version>-1-x86_64.pkg.tar.zst` / `-aarch64.pkg.tar.zst` | Linux packages built with [nFPM](https://nfpm.goreleaser.com) (`scripts/linux-packages.ts`): `/usr/bin/claymod-bridge` plus a message on what to run next. The workflow installs a pinned, checksum-verified nFPM; locally they're skipped if `nfpm` isn't installed |
 | `SHA256SUMS` | Checksums of the files above |
 
 and `dist/release-notes.md`, this version's section of `CHANGELOG.md`.

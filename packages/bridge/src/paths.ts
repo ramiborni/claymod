@@ -6,21 +6,44 @@ import type { Env } from "./env";
  * Native messaging host locations, from
  * https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
  */
-export const BROWSERS = ["chrome", "chromium", "chrome-for-testing"] as const;
+const NATIVE_BROWSERS = ["chrome", "chromium", "chrome-for-testing"] as const;
+type NativeBrowser = (typeof NATIVE_BROWSERS)[number];
+
+/**
+ * Chrome and Chromium installed from Flathub. Their profile lives in ~/.var/app/<id>/config and
+ * they can only start the bridge through `flatpak-spawn --host` (see flatpak.ts).
+ */
+export const FLATPAK_APPS = {
+  "chrome-flatpak": { appId: "com.google.Chrome", profile: "google-chrome" },
+  "chromium-flatpak": { appId: "org.chromium.Chromium", profile: "chromium" },
+} as const;
+export type FlatpakBrowser = keyof typeof FLATPAK_APPS;
+
+export const BROWSERS = [...NATIVE_BROWSERS, "chrome-flatpak", "chromium-flatpak"] as const;
 export type Browser = (typeof BROWSERS)[number];
 
 export const BROWSER_LABELS: Record<Browser, string> = {
   chrome: "Chrome",
   chromium: "Chromium",
   "chrome-for-testing": "Chrome for Testing",
+  "chrome-flatpak": "Chrome (Flatpak)",
+  "chromium-flatpak": "Chromium (Flatpak)",
 };
 
-/** The docs give no Windows registry key for Chrome for Testing, so it isn't offered there. */
-export function browsersFor(platform: NodeJS.Platform): Browser[] {
-  return platform === "win32" ? ["chrome", "chromium"] : [...BROWSERS];
+export function isFlatpak(browser: Browser): browser is FlatpakBrowser {
+  return browser in FLATPAK_APPS;
 }
 
-const DATA_DIRS: Record<Browser, { darwin: string[]; linux: string; win32: string[] }> = {
+/**
+ * The docs give no Windows registry key for Chrome for Testing, so it isn't offered there.
+ * Flatpak browsers exist only on Linux.
+ */
+export function browsersFor(platform: NodeJS.Platform): Browser[] {
+  if (platform === "win32") return ["chrome", "chromium"];
+  return platform === "linux" ? [...BROWSERS] : [...NATIVE_BROWSERS];
+}
+
+const DATA_DIRS: Record<NativeBrowser, { darwin: string[]; linux: string; win32: string[] }> = {
   chrome: {
     darwin: ["Google", "Chrome"],
     linux: "google-chrome",
@@ -42,6 +65,10 @@ export interface Machine {
 
 /** The browser's own data folder, used to tell which browsers are installed. */
 export function browserDataDir(browser: Browser, { platform, home, env }: Machine): string {
+  if (isFlatpak(browser)) {
+    const app = FLATPAK_APPS[browser];
+    return join(flatpakAppDir(browser, home), "config", app.profile);
+  }
   const dirs = DATA_DIRS[browser];
   if (platform === "darwin") return join(home, "Library", "Application Support", ...dirs.darwin);
   if (platform === "win32") {
@@ -68,4 +95,9 @@ export function configDir({ platform, home, env }: Machine): string {
   if (platform === "darwin") return join(home, "Library", "Application Support", "Claymod");
   if (platform === "win32") return join(env.APPDATA ?? join(home, "AppData", "Roaming"), "Claymod");
   return join(env.XDG_CONFIG_HOME ?? join(home, ".config"), "claymod");
+}
+
+/** The Flatpak app's own folder, which it can read from inside its sandbox at the same path. */
+export function flatpakAppDir(browser: FlatpakBrowser, home: string): string {
+  return join(home, ".var", "app", FLATPAK_APPS[browser].appId);
 }

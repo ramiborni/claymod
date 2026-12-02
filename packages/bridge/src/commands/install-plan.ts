@@ -1,6 +1,14 @@
 import { basename, join } from "node:path";
 import { BRIDGE_HOST_NAME } from "@claymod/core/bridge-protocol";
-import { type Browser, configDir, type Machine, manifestPath, registryKey } from "../paths";
+import {
+  type Browser,
+  configDir,
+  isFlatpak,
+  type Machine,
+  manifestPath,
+  registryKey,
+} from "../paths";
+import { flatpakWrapper, flatpakWrapperPath } from "../sandboxed-browsers";
 
 export const EXTENSION_ID = /^[a-p]{32}$/;
 
@@ -56,19 +64,30 @@ export function planInstall(options: {
 }): InstallPlan {
   const script = launcher(options.self, options.machine);
   const hostPath = script?.path ?? options.self.execPath;
-  const manifest = {
-    name: BRIDGE_HOST_NAME,
-    description: "Claymod bridge: runs local AI agents for the Claymod extension",
-    path: hostPath,
-    type: "stdio",
-    allowed_origins: options.extensionIds.map((id) => `chrome-extension://${id}/`),
+  const manifestFor = (path: string) => {
+    const manifest = {
+      name: BRIDGE_HOST_NAME,
+      description: "Claymod bridge: runs local AI agents for the Claymod extension",
+      path,
+      type: "stdio",
+      allowed_origins: options.extensionIds.map((id) => `chrome-extension://${id}/`),
+    };
+    return `${JSON.stringify(manifest, null, 2)}\n`;
   };
-  const content = `${JSON.stringify(manifest, null, 2)}\n`;
-  const files = options.browsers.map((browser) => ({
-    path: manifestPath(browser, options.machine),
-    content,
-    mode: 0o644,
-  }));
+  const files: InstallFile[] = [];
+  for (const browser of options.browsers) {
+    // A Flatpak browser starts a wrapper in its own folder, which leaves the sandbox.
+    let path = hostPath;
+    if (isFlatpak(browser)) {
+      path = flatpakWrapperPath(browser, options.machine.home);
+      files.push({ path, content: flatpakWrapper(hostPath), mode: 0o755 });
+    }
+    files.push({
+      path: manifestPath(browser, options.machine),
+      content: manifestFor(path),
+      mode: 0o644,
+    });
+  }
   const registry =
     options.machine.platform === "win32"
       ? options.browsers.map((browser) => ({
