@@ -1,11 +1,23 @@
 # Claymod
 
+[![CI](https://github.com/ramiborni/claymod/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ramiborni/claymod/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ramiborni/claymod)](https://github.com/ramiborni/claymod/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ramiborni/claymod/total)](https://github.com/ramiborni/claymod/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Chrome 135+](https://img.shields.io/badge/Chrome-135%2B-4285F4?logo=googlechrome&logoColor=white)](#install)
+[![Stars](https://img.shields.io/github/stars/ramiborni/claymod?style=flat)](https://github.com/ramiborni/claymod/stargazers)
+
 **Change any website by describing the change.**
 
 "Hide the cookie banner." "Make this page dark." "Put the search box at the top."
 Claymod asks an AI model to write that change **once**, as a small **mod** (CSS and/or JS). After
 that, the extension re-applies the mod on every visit with **no AI calls**, checks that it still
 fits the page, and helps you repair it when the site changes.
+
+![Claymod on DuckDuckGo, PyPI and Hacker News: a request typed in the side panel, Claude Code writing the mod, and the page changing in the preview](docs/screenshots/demo.gif)
+
+<sub>Recorded on the live sites with Claude Code as the local agent; the waits while it writes each
+mod (16 to 18 seconds) are sped up. [Full-size video (WebM)](docs/screenshots/demo.webm).</sub>
 
 | Describe, preview, keep | The site's mods and their health |
 | --- | --- |
@@ -69,6 +81,19 @@ Real requests, each turned into a mod by Claude Code through Claymod in 10 to 25
 - **Read comfortably.** "Reading mode" on Wikipedia: no menus, a centered serif column. "Dark mode"
   on Hacker News. "Hide the sidebars" on Stack Overflow, GitHub or MDN.
 - **Remove what annoys you.** "Remove YouTube Shorts everywhere." "Text-only news, no images."
+
+![DuckDuckGo before and after: results from w3schools and GeeksforGeeks are gone and a note says 4 were hidden](docs/screenshots/examples/ddg-block.jpg)
+![PyPI before and after: a red banner says the package has not been released in 11.5 years](docs/screenshots/examples/pypi-stale.jpg)
+![Hacker News before and after: stories under 100 points are hidden](docs/screenshots/examples/hn-points.jpg)
+
+<details>
+<summary>More examples</summary>
+
+![Wikipedia before and after: menus and sidebars gone, the article in a centered serif column](docs/screenshots/examples/wikipedia.jpg)
+![Hacker News before and after: dark mode](docs/screenshots/examples/hn-dark.jpg)
+![Lobsters before and after: a story tagged ai is hidden and a note says so](docs/screenshots/examples/lobsters.jpg)
+
+</details>
 
 **Starter mods.** Twenty ready-made mods live in [`mods/`](mods/). Ten work on every website (hide
 cookie banners, comfortable reading width, larger text, underlined links, visible keyboard focus,
