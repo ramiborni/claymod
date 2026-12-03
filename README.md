@@ -128,6 +128,11 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md); a first PR (a starter mod, a prov
 agent) takes about 15 minutes. Please report security issues privately, as described in
 [SECURITY.md](SECURITY.md). Everyone taking part follows our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Privacy
+
+Claymod collects nothing and has no servers. Page content goes only to the AI provider you
+choose, and only when you create or repair a mod. Details: [PRIVACY.md](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE). IBM Plex fonts: [SIL Open Font License](packages/extension/public/fonts/OFL.txt).

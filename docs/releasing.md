@@ -90,7 +90,10 @@ Check a downloaded file's provenance with `gh attestation verify <file> --repo r
    - Remote code: **No**. All code ships in the package, including the WebAssembly libraries for
      on-device models. Model weights are data.
    - Data use: page snapshots go only to the AI provider the user configures; Claymod collects
-     nothing.
+     nothing. Tick **Website content** (snapshots sent when creating or repairing a mod) and
+     **Authentication information** (the user's own provider API key, stored encrypted), and
+     certify the three disclosures.
+   - Privacy policy URL: `https://github.com/ramiborni/claymod/blob/main/PRIVACY.md`.
 5. Submit for review. Once published, put the store link in the README's **Install** section and,
    if the store ID differs from the one used in `claymod-bridge install`, mention it in
    [bridge.md](bridge.md).
